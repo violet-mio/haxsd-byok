@@ -204,8 +204,8 @@ jobs:
           # bundle lands there, not under apps/desktop/src-tauri. The .sig files
           # travel with the installer because the updater verifies them.
           path: |
-            target/release/*.exe
-            target/release/WebView2Loader.dll
+            target/release/haxsd-byok-desktop.exe
+            apps/desktop/src-tauri/webview2/WebView2Loader.dll
           if-no-files-found: error
 
   finalize:
