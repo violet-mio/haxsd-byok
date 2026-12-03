@@ -143,7 +143,7 @@ jobs:
         include:
           - platform: windows-x86_64
             os: windows-latest
-            args: "--bundles nsis -- --locked"
+            args: "--no-bundle -- --locked"
             target: ""
 
     runs-on: ${{ matrix.os }}
@@ -204,8 +204,8 @@ jobs:
           # bundle lands there, not under apps/desktop/src-tauri. The .sig files
           # travel with the installer because the updater verifies them.
           path: |
-            target/release/bundle/nsis/*.exe
-            target/release/bundle/nsis/*.sig
+            target/release/haxsd-byok-desktop.exe
+            apps/desktop/src-tauri/webview2/WebView2Loader.dll
           if-no-files-found: error
 
   finalize:
