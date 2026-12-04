@@ -4,7 +4,7 @@ name: Release haxsd byok desktop app
 #   1. 打版本标签：git tag haxsd-byok-v1.0.0 && git push origin haxsd-byok-v1.0.0
 #   2. 在 Actions 页面手动触发（用于验证构建是否能通过）
 #
-# 说明：本工作流运行在产品自己的仓库里，只构建 Windows 安装包。
+# 说明：本工作流运行在产品自己的仓库里，构建 Windows 安装包和免安装 ZIP。
 # 需要 macOS / Linux 产物时，把下面 publish 任务的 matrix 补齐即可。
 #
 # 发布正式版本需要仓库机密 TAURI_SIGNING_PRIVATE_KEY；
@@ -143,7 +143,7 @@ jobs:
         include:
           - platform: windows-x86_64
             os: windows-latest
-            args: "--no-bundle -- --locked"
+            args: "--bundles nsis -- --locked"
             target: ""
 
     runs-on: ${{ matrix.os }}
@@ -181,31 +181,48 @@ jobs:
           projectPath: apps/desktop
           tagName: haxsd-byok-v__VERSION__
           releaseName: haxsd byok v__VERSION__
-          releaseBody: 从下方资源中下载 haxsd byok Windows 安装包（`-setup.exe`）。应用内「检查更新」会自动找到这里的最新版本。
+          releaseBody: 从下方资源中下载 Windows 安装包（`-setup.exe`）或免安装包（`-windows-x64.zip`）。免安装包需解压后启动，目标电脑需安装 WebView2 Runtime。应用内更新仍使用安装包，不是免安装 ZIP 原地更新。
           releaseDraft: true
           prerelease: false
           uploadUpdaterJson: true
           args: ${{ matrix.args }}
 
+      # 手动构建关闭更新签名产物，不要求配置发布私钥；NSIS 和免安装 ZIP 仍会生成。
       - name: Build without publishing (manual run)
         if: needs.prepare.outputs.should_publish != 'true'
         working-directory: apps/desktop
-        env:
-          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
-          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
-        run: npm run tauri:build -- ${{ matrix.args }}
+        shell: pwsh
+        run: npm run tauri:build -- --config ../../.github/tauri-build-unsigned.json ${{ matrix.args }}
 
-      - name: Upload manual build output
+      - name: Package Windows portable ZIP
+        shell: pwsh
+        env:
+          APP_VERSION: ${{ needs.prepare.outputs.version }}
+        run: ./.github/scripts/package-portable.ps1 -Version $env:APP_VERSION
+
+      - name: Upload Windows portable artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: portable-windows-x64
+          path: target/portable/haxsd-byok-${{ needs.prepare.outputs.version }}-windows-x64.zip
+          if-no-files-found: error
+          compression-level: 0
+
+      - name: Upload portable ZIP to the draft release
+        if: needs.prepare.outputs.should_publish == 'true'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          APP_VERSION: ${{ needs.prepare.outputs.version }}
+        run: gh release upload "haxsd-byok-v$env:APP_VERSION" "target/portable/haxsd-byok-$env:APP_VERSION-windows-x64.zip" --clobber
+
+      - name: Upload manual installer output
         if: needs.prepare.outputs.should_publish != 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: manual-build-windows
-          # Cargo builds this workspace into the workspace-level target, so the
-          # bundle lands there, not under apps/desktop/src-tauri. The .sig files
-          # travel with the installer because the updater verifies them.
-          path: |
-            target/release/haxsd-byok-desktop.exe
-            apps/desktop/src-tauri/webview2/WebView2Loader.dll
+          name: manual-installer-windows
+          path: target/release/bundle/nsis/*-setup.exe
           if-no-files-found: error
 
   finalize:
@@ -277,6 +294,30 @@ jobs:
           echo "${assets}" | grep -qE '^.*-setup\.exe$'
           echo "${assets}" | grep -qE '\.exe\.sig$'
           echo "${assets}" | grep -qx 'latest.json'
+          echo "${assets}" | grep -Fxq "haxsd-byok-${VERSION}-windows-x64.zip"
+
+      - name: Verify portable ZIP before publishing
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ needs.prepare.outputs.version }}
+        run: |
+          set -euo pipefail
+          asset="haxsd-byok-${VERSION}-windows-x64.zip"
+          gh release download "haxsd-byok-v${VERSION}" --repo "${GITHUB_REPOSITORY}" \
+            --pattern "${asset}" --dir portable-verify --clobber
+          python3 - "portable-verify/${asset}" <<'PY'
+          import sys
+          import zipfile
+
+          with zipfile.ZipFile(sys.argv[1]) as archive:
+              expected = ["WebView2Loader.dll", "haxsd-byok-desktop.exe"]
+              if sorted(archive.namelist()) != expected:
+                  raise SystemExit("portable ZIP must contain only the EXE and DLL at its root")
+              if any(entry.file_size == 0 for entry in archive.infolist()):
+                  raise SystemExit("portable ZIP contains an empty file")
+              if archive.testzip() is not None:
+                  raise SystemExit("portable ZIP failed its CRC check")
+          PY
       # 签名必须能用应用内嵌的公钥验过：密钥轮换或误配时这一步失败，版本停在草稿状态，
       # 而不是发布一个所有客户端都装不上的更新。工具在 tools/verify-updater-signature。
       - uses: dtolnay/rust-toolchain@stable

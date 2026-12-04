@@ -76,6 +76,6 @@
 
 ## 构建、反馈与许可
 
-开发环境、构建与验证见 [开发说明](./docs/development.md)（常用命令在根目录 `Makefile`）；第三方组件与许可见 [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md)。遇到问题先看 [故障排查](./docs/troubleshooting.md)，再提 [Issue](https://github.com/haxsd/haxsd-byok/issues)，附上版本与出错步骤（勿附 Key、CA 私钥或数据库）。
+开发环境、构建与验证见 [开发说明](./docs/development.md)（常用命令在根目录 `Makefile`）；Windows 免安装包的 GitHub 云端构建、WebView2 依赖与首次 CA 权限见 [免安装打包说明](./docs/development.md#windows-免安装包)。第三方组件与许可见 [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md)。遇到问题先看 [故障排查](./docs/troubleshooting.md)，再提 [Issue](https://github.com/haxsd/haxsd-byok/issues)，附上版本与出错步骤（勿附 Key、CA 私钥或数据库）。
 
 基于 [leookun/cursor-byok](https://github.com/leookun/cursor-byok)，沿用 [MIT 许可证](./LICENSE)。

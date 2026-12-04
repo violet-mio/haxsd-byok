@@ -1,4 +1,4 @@
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 fn main() {
     let manifest = tauri_build::AppManifest::new()
@@ -21,16 +21,30 @@ fn place_webview2_loader_for_tests() {
     let Ok(out_dir) = std::env::var("OUT_DIR") else {
         return;
     };
-    // `target/<profile>/build/<package>-<hash>/out` → `target/<profile>`
-    let Some(profile_dir) = Path::new(&out_dir).ancestors().nth(3) else {
+    let Ok(profile) = std::env::var("PROFILE") else {
         return;
     };
-    let loader: PathBuf = profile_dir.join("WebView2Loader.dll");
-    if !loader.is_file() {
+    // `target/<profile>/build/.../out`：`nth(3)` 在 `build/<pkg>/<hash>/out` 布局下会落到
+    // `target/<profile>/build`，而测试二进制需要的是 `target/<profile>/deps/`。
+    let Some(profile_dir) = Path::new(&out_dir).ancestors().find(|path| {
+        path.file_name()
+            .is_some_and(|name| name == profile.as_str())
+    }) else {
+        return;
+    };
+    let loader = [profile_dir.join("build").join("WebView2Loader.dll"), profile_dir.join("WebView2Loader.dll")]
+        .into_iter()
+        .find(|path| path.is_file());
+    let Some(loader) = loader else {
         // 非 Windows、或 tauri-build 没找到 webview2-com-sys 的产物。
         return;
-    }
+    };
     let destination = profile_dir.join("deps").join("WebView2Loader.dll");
+    if let Some(deps_dir) = destination.parent() {
+        if std::fs::create_dir_all(deps_dir).is_err() {
+            return;
+        }
+    }
     if let Err(error) = std::fs::copy(&loader, &destination) {
         println!(
             "cargo:warning=cannot copy {} to {}: {error}",

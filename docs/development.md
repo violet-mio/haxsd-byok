@@ -51,6 +51,78 @@ npm --prefix apps/desktop run tauri:build -- --bundles nsis
 
 Windows 正式构建和本地测试均使用 MSVC 工具链；Windows CI 默认执行桌面单元测试。GNU 工具链出现原生依赖链接或加载器错误时，应区分环境问题与代码失败，不能以排除桌面后的检查代替桌面验证。
 
+## Windows 免安装包
+
+免安装包用于解压后直接启动桌面应用，不需要运行 NSIS 安装程序。它仍然依赖目标电脑上的 Microsoft Edge WebView2 Runtime，也仍然把配置、数据库和 CA 保存在用户数据目录中；“免安装”不表示所有数据都保存在 EXE 旁边，也不表示安装 CA 无需管理员权限。
+
+### GitHub 云端构建（推荐）
+
+`release.yml` 在 GitHub 托管的 `windows-latest` 环境中安装 Node.js 和 Rust、编译前后端，同时生成 NSIS 安装包和免安装 ZIP。EXE 来自本次云端构建，WebView2 加载器来自已提交的 `apps/desktop/src-tauri/webview2/WebView2Loader.dll`；不读取本地的“免安装包”文件夹，也不需要上传本地编译产物。
+
+1. 将工作流、打包脚本和源码提交并推送到 GitHub。工作流需要先存在于默认分支，Actions 页面才会显示手动运行入口。
+2. 由仓库所有者进入 **Actions → Release haxsd byok desktop app → Run workflow**，选择需要构建的分支并运行。
+3. 成功后打开该次运行，在 **Artifacts** 中下载 `portable-windows-x64`。解开 Actions 下载的外层压缩包后，可以得到 `haxsd-byok-<版本>-windows-x64.zip`；再将这个免安装 ZIP 解压到独立目录，启动 EXE。
+4. 安装包单独位于 `manual-installer-windows` 产物中。手动运行不会发布 GitHub Release，也不要求配置更新签名私钥；它会关闭本次构建的更新签名产物生成。
+
+正式标签发布仍要求配置 `TAURI_SIGNING_PRIVATE_KEY` 等现有发布条件。安装包、更新签名与 `latest.json` 按原流程生成，免安装 ZIP 作为额外附件上传到同一草稿 Release，并在检查包内文件后才转为公开发布。
+
+免安装 ZIP 用于手动下载和解压，不是免安装原地自动更新包。应用内更新仍使用安装包；需要保持免安装使用方式时，退出程序后手动解压新版并替换 EXE 和 DLL，用户数据目录保持不动。
+
+### 本地构建（可选）
+
+本地验证和云端使用同一个打包脚本。在仓库根目录执行（先按上文安装构建依赖）：
+
+```powershell
+npm --prefix apps/desktop ci
+if ($LASTEXITCODE -ne 0) { throw '前端依赖安装失败' }
+npm --prefix apps/desktop run tauri:build -- --no-bundle -- --locked
+if ($LASTEXITCODE -ne 0) { throw '桌面构建失败，请勿使用旧产物打包' }
+$version = (Get-Content -LiteralPath apps/desktop/package.json -Raw | ConvertFrom-Json).version
+& ./.github/scripts/package-portable.ps1 -Version $version
+```
+
+`tauri:build` 会先构建前端并将页面编入桌面应用；`--no-bundle` 跳过安装程序打包。不要只复制开发模式的 EXE，也不需要额外分发前端 `dist` 或独立的服务端程序。
+
+打包脚本只接受以下两个文件，并将它们放在 ZIP 根目录：
+
+- `target/release/haxsd-byok-desktop.exe`：本次 release 构建的桌面程序，包含前端与本地服务。
+- `apps/desktop/src-tauri/webview2/WebView2Loader.dll`：仓库内的 Windows x64 WebView2 加载器，与 EXE 放在同一目录。
+
+生成的文件位于 `target/portable/haxsd-byok-<版本>-windows-x64.zip`。如果显式指定了 Rust target 或 `CARGO_TARGET_DIR`，通过脚本的 `-Executable` 指定实际 EXE 路径。输入缺失或为空时脚本直接失败，不会生成半套包；打包回归测试由 Windows CI 执行。
+
+不要把数据库、日志、API Key、`ca.key`、用户数据目录或整个构建目录打进包里。生成的 EXE、DLL 和 ZIP 是分发产物，不是源码文件。
+
+### 目标电脑的 WebView2 依赖
+
+`WebView2Loader.dll` 只是加载器，不能替代 WebView2 Runtime。若启动时提示 `Could not find the WebView2 Runtime`，请从 [微软 WebView2 下载页](https://developer.microsoft.com/microsoft-edge/webview2/#download-section) 下载 **Evergreen Standalone Installer → x64**，在运行应用的那台电脑或沙盒内安装，再启动 EXE。主系统安装了运行时，不代表 Windows 沙盒里也已安装。
+
+### 首次 CA 与权限
+
+- 普通权限启动软件即可；初始化 CA 只生成本地证书和私钥。
+- 安装并信任 CA 会写入 Windows“本地计算机 → 受信任的根证书颁发机构”，需要管理员权限。点击“打开终端”后，软件通过 `runas` 请求提升证书安装进程的权限，主程序无需一直以管理员身份运行。
+- 是否显示用户账户控制（UAC）确认窗口取决于系统设置和进程当前权限。UAC 关闭、管理员提权设置为无需提示，或调用进程本来已提权时，都可能只看到安装窗口一闪而过。没有弹窗不代表没有使用管理员权限。
+- 手动执行界面提供的 `certutil -addstore -f Root ...` 命令时，应使用管理员 PowerShell 或 CMD。
+
+### 干净环境验收
+
+使用 Windows 沙盒或干净虚拟机；Windows 沙盒需要受支持的系统版本、硬件虚拟化以及已启用对应 Windows 功能。先安装 WebView2 Runtime，再复制免安装包并测试：
+
+1. 首次启动时，CA 应未初始化；初始化后应提示安装并信任证书。
+2. 安装成功后应显示“CA 已就绪”；若出现 UAC 提示，分别验证取消后仍未信任、重试并授权后成功。
+3. 对比本地 `ca.crt` 与 `Cert:\LocalMachine\Root` 中证书的指纹，确认安装的是本次生成的同一份证书，而不是仅检查同名证书。
+4. 完全退出应用（含托盘）后重新启动，CA 应仍为已就绪。
+
+默认数据目录为 `%USERPROFILE%\.haxsd-byok-devin-v3`，证书位于其中的 `ca\ca.crt`。检查 UAC 策略可在测试环境中逐行执行以下只读命令：
+
+```powershell
+reg.exe query "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System" /v EnableLUA
+reg.exe query "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System" /v ConsentPromptBehaviorAdmin
+```
+
+`EnableLUA = 0x0` 表示 UAC 未启用；启用 UAC 时，`ConsentPromptBehaviorAdmin = 0x0` 表示管理员提权无需提示。沙盒中的设置应实际检查，不能把沙盒是否弹窗直接作为普通用户电脑的验收结论。证书安装成功、应用重启识别成功、授权提示与取消行为应分别记录，未执行的项目不算通过。
+
+关闭 Windows 沙盒会清除其中安装的运行时、证书和应用数据，请先保存必要的脱敏截图与错误信息。无需为测试删除主系统的 CA 或修改主系统 UAC 策略。
+
 ## 本地热更新开发
 
 安装版运行时，直接 `npm run dev:web` 会和它争同一个数据目录的 `app.lock`。开发服务改用独立数据目录，安装版可以继续运行，避免关闭应用打断正在进行的会话：
@@ -77,9 +149,9 @@ Windows 检出保持 LF，避免 CRLF 改变提示词前缀。可设置 `git con
 1. 同步 `apps/desktop/package.json`、`apps/desktop/src-tauri/Cargo.toml`、`tauri.conf.json` 的版本，同时更新两个 lock 文件的对应条目。
 2. 验证并提交到本仓库 `main`。
 3. 创建并推送产品标签，例如 `haxsd-byok-v1.0.18`；每次代码发布使用递增版本。
-4. `release.yml` 构建 Windows 安装包、签署 Tauri 更新、生成清单并公开发布。
+4. `release.yml` 构建 Windows 安装包和免安装 ZIP、签署 Tauri 更新、生成清单并公开发布。
 5. 验证流程成功、Release 非草稿、清单匿名可读、版本一致、公钥可验证签名；再验证覆盖安装、启动和配置保留。
 
-产物包含 `x64-setup.exe`、`.sig` 与 `latest.json`。手动触发 Release desktop app 只产生 Actions 构建产物，不发布正式 Release。签名私钥不得进入源码、日志或反馈。
+正式产物包含 `x64-setup.exe`、`.exe.sig`、`latest.json` 与 `haxsd-byok-<版本>-windows-x64.zip`。手动触发工作流只产生 Actions 中的免安装 ZIP 和未签署更新的安装包，不发布正式 Release。签名私钥不得进入源码、日志或反馈。
 
 上游同步见 [UPSTREAM.md](../UPSTREAM.md)。两产品不互相移植；与上游历史没有共同祖先，不可直接合并上游 main。

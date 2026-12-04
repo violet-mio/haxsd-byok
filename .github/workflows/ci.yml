@@ -138,6 +138,20 @@ jobs:
         if: matrix.os == 'windows-latest'
         run: cargo test --locked -p cursor-server --lib
 
+  portable-package:
+    name: Portable package (Windows)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # Exercise the real PowerShell packager without compiling the Rust workspace.
+      - name: Test portable packaging and release wiring
+        run: node --test .github/scripts/package-portable.test.mjs
+
   gates:
     name: Release and licence gates
     runs-on: ubuntu-22.04
