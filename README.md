@@ -8,7 +8,7 @@
 [![Platform](https://img.shields.io/badge/platform-Windows%20x64-blue)](https://github.com/haxsd/haxsd-byok/releases/latest)
 [![License](https://img.shields.io/badge/license-MIT-blue)](./LICENSE)
 
-[下载 Windows 安装包](https://github.com/haxsd/haxsd-byok/releases/latest) · [用户指南](./docs/user-guide.md) · [故障排查](./docs/troubleshooting.md) · 简体中文 · [English](./README-EN.md) · [Русский](./README-RU.md)
+[下载 Windows 安装包](https://github.com/haxsd/haxsd-byok/releases/latest) · [免安装版本](https://github.com/violet-mio/haxsd-byok/releases) · [用户指南](./docs/user-guide.md) · [故障排查](./docs/troubleshooting.md) · 简体中文 · [English](./README-EN.md) · [Русский](./README-RU.md)
 
 </div>
 

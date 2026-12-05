@@ -2,7 +2,7 @@
 
 ## 安装与升级
 
-正式安装包在 [Releases](https://github.com/haxsd/haxsd-byok/releases/latest)。Windows x64 下载 `x64-setup.exe`；`.sig` 与 `latest.json` 是更新校验文件，不需要手动打开。
+正式安装包在 [Releases](https://github.com/haxsd/haxsd-byok/releases/latest)，免安装版本在 [此处](https://github.com/violet-mio/haxsd-byok/releases)。Windows x64 下载 `x64-setup.exe`；`.sig` 与 `latest.json` 是更新校验文件，不需要手动打开。
 
 升级可在「系统设置 → 关于与更新 → 软件更新」完成，也可退出应用后运行新版安装包。安装器复用注册表中记录的安装位置，模型与统计保存在独立数据目录。
 

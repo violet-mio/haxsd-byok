@@ -8,7 +8,7 @@
 [![Platform](https://img.shields.io/badge/platform-Windows%20x64-blue)](https://github.com/haxsd/haxsd-byok/releases/latest)
 [![License](https://img.shields.io/badge/license-MIT-blue)](./LICENSE)
 
-[Скачать для Windows](https://github.com/haxsd/haxsd-byok/releases/latest) · [Руководство пользователя](./docs/user-guide.md) · [Устранение неполадок](./docs/troubleshooting.md) · Русский · [简体中文](./README.md) · [English](./README-EN.md)
+[Скачать для Windows](https://github.com/haxsd/haxsd-byok/releases/latest) · [Портативная версия](https://github.com/violet-mio/haxsd-byok/releases) · [Руководство пользователя](./docs/user-guide.md) · [Устранение неполадок](./docs/troubleshooting.md) · Русский · [简体中文](./README.md) · [English](./README-EN.md)
 
 </div>
 
