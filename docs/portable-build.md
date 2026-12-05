@@ -470,16 +470,17 @@ ZIP 根目录只包含本次构建的桌面 EXE 和 WebView2Loader.dll。构建�
 
 ### 首次接入（只做一次）
 
-1. 将 `.github/workflows/portable-release.yml` 放入默认分支。GitHub 只有在默认分支包含这个 `workflow_dispatch` 工作流文件后，才会显示 **Run workflow**；用 PR 合并即可，不需要修改默认分支。
+1. 只把 `.github/workflows/portable-release.yml` **这一个文件**合入默认分支 `main`，PR 合并或直接提交均可。GitHub 只在默认分支存在该 `workflow_dispatch` 文件时才在 Actions 左侧列出该工作流并显示 **Run workflow**；合并前该工作流不会出现，也无法手动触发。
+   - 不要为了这个入口把 `green-version` 整体合并到 `main`。`main` 保持上游镜像，用于接收原作者更新；免安装改造的完整代码只在 `green-version`，入口文件在两边保持一致即可。
 2. 将完整构建文件集推送到 `green-version`：发布工作流、发布脚本及测试、现有免安装打包脚本和测试、`.github/tauri-build-unsigned.json`、WebView2 加载器。第一次发布前先确认仓库是公开仓库，Actions 允许工作流使用 `GITHUB_TOKEN` 发布 Release。
 3. 确认当前账号是仓库所有者。工作流仅允许所有者在 `green-version` 手动发布；不需要设置个人访问令牌或 Tauri 更新签名私钥。
 
-> 后续如果修改了工作流定义，更新后的 `.github/workflows/portable-release.yml` 也要合并到默认分支，并将完整代码推送到 `green-version`；不必重复仓库公开和令牌权限设置，除非仓库设置发生变化。
+> 后续如果修改了工作流定义，把更新后的同一个文件再次合入 `main`，完整代码推送到 `green-version`；不必重复仓库公开和令牌权限设置，除非仓库设置发生变化。若 `main` 已有该文件但 Actions 仍不显示入口，先确认该文件确实在 `main` 的最新提交里（默认分支上被删除或被回退都会让入口消失）。
 
 ### 每次发布（每次都做）
 
 1. 确认这次要发布的源码已提交并推送到 `green-version`。在 Actions 页面选择该分支，构建使用所选分支的提交，而不是自动选默认分支。
-2. 打开 **Actions → Publish Windows portable ZIP → Run workflow**。
+2. 打开 **Actions → Publish Windows portable ZIP → Run workflow**，在 **Use workflow from** 下拉框中改成 `green-version`。默认预选的是 `main`，留在 `main` 只会让构建任务按分支限制被跳过，不会构建也不会发布。
 3. 在 `release_tag` 中填写唯一标签，格式为 `portable-v<当前应用版本>-<正整数构建号>`。应用版本从当前源码清单读取，例如当前版本是 `1.9.1` 时第一次填 `portable-v1.9.1-1`，同一版本再次发布填 `portable-v1.9.1-2`；应用版本升到 `1.9.2` 后使用 `portable-v1.9.2-1`。不要为了 ZIP 修改应用版本。
 4. 点击 **Run workflow** 并等待结束。工作流会自动测试、编译、打包 ZIP、检查压缩包并生成 SHA-256，然后自动发布；你不需要手动上传 ZIP。
 5. 成功后打开公开 Release，确认包含 `haxsd-byok-<版本>-windows-x64.zip` 和对应的 `.sha256` 文件，再分享该 Release 或 ZIP 链接。公开仓库中的 Release 附件无需登录即可下载；此 ZIP Release 不设为 Latest，也不参与应用内更新。

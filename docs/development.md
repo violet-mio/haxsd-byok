@@ -61,7 +61,7 @@ Windows 正式构建和本地测试均使用 MSVC 工具链；Windows CI 默认�
 
 需要让未登录用户下载时，使用新增的 **Publish Windows portable ZIP**：仓库所有者在 Actions 点击 **Run workflow**，选择 `green-version`，填写与当前应用版本匹配的唯一标签，例如 `portable-v1.9.1-1`。工作流从源码构建并校验 ZIP，再自动上传到公开 Release，无需手动上传。普通推送不会触发发布。
 
-该入口仅用于公开分叉仓库 `violet-mio/haxsd-byok`。首次接入需把 `.github/workflows/portable-release.yml` 合并到默认分支以显示 `Run workflow`，并将它及配套构建文件放在 `green-version`；不需要更改默认分支。之后每次只需确认目标代码已推送，在 Actions 选择 **Publish Windows portable ZIP → Run workflow → green-version**，填入唯一标签并运行。工作流使用内置 `GITHUB_TOKEN`，无需更新签名私钥；ZIP 发布不设为 Latest，也不改变安装包更新机制。完整的首次接入与每次发布步骤见 [公开免安装 ZIP 发布](portable-build.md#9-手动构建并自动发布公开免安装-zip)。
+该入口仅用于公开分叉仓库 `violet-mio/haxsd-byok`。首次接入只需把 `.github/workflows/portable-release.yml` 这一个文件合入默认分支 `main`，Actions 才会列出该工作流并显示 `Run workflow`；不要把 `green-version` 整体合并到 `main`，`main` 保持上游镜像，完整构建文件放在 `green-version`。之后每次只需确认目标代码已推送，在 Actions 选择 **Publish Windows portable ZIP → Run workflow → green-version**，填入唯一标签并运行。工作流使用内置 `GITHUB_TOKEN`，无需更新签名私钥；ZIP 发布不设为 Latest，也不改变安装包更新机制。完整的首次接入与每次发布步骤见 [公开免安装 ZIP 发布](portable-build.md#9-手动构建并自动发布公开免安装-zip)。
 
 以下原有入口仍用于只构建、不公开发布的验证；其 Actions Artifacts 下载要求登录 GitHub。
 
