@@ -57,7 +57,13 @@ Windows 正式构建和本地测试均使用 MSVC 工具链；Windows CI 默认�
 
 免安装包用于解压后直接启动桌面应用，不需要运行 NSIS 安装程序。它仍然依赖目标电脑上的 Microsoft Edge WebView2 Runtime，也仍然把配置、数据库和 CA 保存在用户数据目录中；“免安装”不表示所有数据都保存在 EXE 旁边，也不表示安装 CA 无需管理员权限。
 
-### GitHub 云端构建（推荐）
+### GitHub 云端构建与公开下载
+
+需要让未登录用户下载时，使用新增的 **Publish Windows portable ZIP**：仓库所有者在 Actions 点击 **Run workflow**，选择 `green-version`，填写与当前应用版本匹配的唯一标签，例如 `portable-v1.9.1-1`。工作流从源码构建并校验 ZIP，再自动上传到公开 Release，无需手动上传。普通推送不会触发发布。
+
+该入口仅用于公开分叉仓库 `violet-mio/haxsd-byok`。首次接入需把 `.github/workflows/portable-release.yml` 合并到默认分支以显示 `Run workflow`，并将它及配套构建文件放在 `green-version`；不需要更改默认分支。之后每次只需确认目标代码已推送，在 Actions 选择 **Publish Windows portable ZIP → Run workflow → green-version**，填入唯一标签并运行。工作流使用内置 `GITHUB_TOKEN`，无需更新签名私钥；ZIP 发布不设为 Latest，也不改变安装包更新机制。完整的首次接入与每次发布步骤见 [公开免安装 ZIP 发布](portable-build.md#9-手动构建并自动发布公开免安装-zip)。
+
+以下原有入口仍用于只构建、不公开发布的验证；其 Actions Artifacts 下载要求登录 GitHub。
 
 `release.yml` 在 GitHub 托管的 `windows-latest` 环境中安装 Node.js 和 Rust、编译前后端，同时生成 NSIS 安装包和免安装 ZIP。EXE 来自本次云端构建，WebView2 加载器来自已提交的 `apps/desktop/src-tauri/webview2/WebView2Loader.dll`；不读取本地的“免安装包”文件夹，也不需要上传本地编译产物。
 
@@ -154,6 +160,6 @@ Windows 检出保持 LF，避免 CRLF 改变提示词前缀。可设置 `git con
 4. `release.yml` 构建 Windows 安装包和免安装 ZIP、签署 Tauri 更新、生成清单并公开发布。
 5. 验证流程成功、Release 非草稿、清单匿名可读、版本一致、公钥可验证签名；再验证覆盖安装、启动和配置保留。
 
-正式产物包含 `x64-setup.exe`、`.exe.sig`、`latest.json` 与 `haxsd-byok-<版本>-windows-x64.zip`。手动触发工作流只产生 Actions 中的免安装 ZIP 和未签署更新的安装包，不发布正式 Release。签名私钥不得进入源码、日志或反馈。
+正式产物包含 `x64-setup.exe`、`.exe.sig`、`latest.json` 与 `haxsd-byok-<版本>-windows-x64.zip`。手动触发 `release.yml` 只产生 Actions 中的免安装 ZIP 和未签署更新的安装包，不发布正式 Release；独立 `portable-release.yml` 则按上文规则公开发布 ZIP 和校验文件。签名私钥不得进入源码、日志或反馈。
 
 上游同步见 [UPSTREAM.md](../UPSTREAM.md)。两产品不互相移植；与上游历史没有共同祖先，不可直接合并上游 main。

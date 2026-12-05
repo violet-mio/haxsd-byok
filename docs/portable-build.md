@@ -4,10 +4,11 @@
 
 **核心实现：用 Tauri 构建正式模式的桌面 EXE，将它与同架构的 WebView2 加载器放在 ZIP 根目录；无需运行安装程序，不改变应用运行逻辑。**
 
-本文区分两种情况：
+本文区分三种情况：
 
-- **现有实现**：ZIP 已接入 `.github/workflows/release.yml`，支持手动验证构建，以及正式发布时附加 ZIP。
-- **独立工作流参考实现**：第 4 节给出重新接入源码时可采用的 `portable.yml`。本文提供模板，不表示仓库已创建该工作流，也不表示已完成其 GitHub 云端验收。
+- **原有验证与安装包发布**：ZIP 已接入 `.github/workflows/release.yml`，支持手动验证构建，以及正式发布时附加 ZIP。
+- **分叉仓库公开 ZIP 发布**：`.github/workflows/portable-release.yml` 是手动触发的独立入口，构建后自动发布到公开 Release，供未登录用户下载。使用步骤和验证边界见第 9 节；代码接入不代表已经完成真实发布验收。
+- **推送自动构建参考实现**：第 4 节的 `portable.yml` 仍是重建模板，不表示已启用分支推送自动构建。
 
 首次运行、WebView2 和证书权限的用户操作见 [开发指南](development.md#windows-免安装包)。
 
@@ -27,7 +28,7 @@
 
 4. 不包含绝对路径或多余目录，不打包数据库、日志、API Key、CA 私钥、用户配置或整个 `target`。
 5. 任一输入不存在、为空，或构建失败时，整个任务失败，不能继续拿旧 EXE 打包。
-6. 普通免安装构建不需要更新签名私钥，不创建标签，不创建或修改 GitHub Release。
+6. 普通验证构建不需要更新签名私钥，不创建标签或 Release；第 9 节的公开 ZIP 发布是单独授权的手动入口，同样不需要更新签名私钥。
 7. 依赖使用提交的锁文件：前端 `npm ci`，Rust 构建 `--locked`。
 
 ### 保持原样的行为
@@ -456,3 +457,59 @@ ZIP 根目录只包含本次构建的桌面 EXE 和 WebView2Loader.dll。构建�
 ```
 
 上面的“尽量自动完成”以已知规则、明确依据和验证结果为边界。正常无冲突或可明确处理的同步无需重复询问；脏工作区、无共同祖先、凭据问题或涉及产品行为决策的冲突必须停止报告，不能为追求自动化覆盖用户代码或放宽发布权限。
+
+## 9. 手动构建并自动发布公开免安装 ZIP
+
+### 入口与权限
+
+`Publish Windows portable ZIP`（`.github/workflows/portable-release.yml`）仅用于公开分叉仓库 `violet-mio/haxsd-byok`，要求仓库所有者手动选择 `green-version` 运行。普通 push 不触发公开发布，原有 `release.yml` 的行为不变。
+
+构建任务只有 `contents: read`，发布任务单独获得 `contents: write`，使用 GitHub 自动提供的 `GITHUB_TOKEN`。不需要个人访问令牌或原作者签名私钥；组织/仓库策略若禁止写入，须由管理员允许此工作流发布，不能通过关闭验证绕过权限限制。
+
+这是分叉仓库的独立发布规则：公开 Release 不是草稿、不是 prerelease，且显式设置 `latest: false`。它不要求提交属于 `main`，不替代原作者签名安装包发布，也不修改公钥、更新源或生成 `latest.json`。应用的“检查更新”仍不用于更新这个 ZIP。
+
+### 首次接入（只做一次）
+
+1. 将 `.github/workflows/portable-release.yml` 放入默认分支。GitHub 只有在默认分支包含这个 `workflow_dispatch` 工作流文件后，才会显示 **Run workflow**；用 PR 合并即可，不需要修改默认分支。
+2. 将完整构建文件集推送到 `green-version`：发布工作流、发布脚本及测试、现有免安装打包脚本和测试、`.github/tauri-build-unsigned.json`、WebView2 加载器。第一次发布前先确认仓库是公开仓库，Actions 允许工作流使用 `GITHUB_TOKEN` 发布 Release。
+3. 确认当前账号是仓库所有者。工作流仅允许所有者在 `green-version` 手动发布；不需要设置个人访问令牌或 Tauri 更新签名私钥。
+
+> 后续如果修改了工作流定义，更新后的 `.github/workflows/portable-release.yml` 也要合并到默认分支，并将完整代码推送到 `green-version`；不必重复仓库公开和令牌权限设置，除非仓库设置发生变化。
+
+### 每次发布（每次都做）
+
+1. 确认这次要发布的源码已提交并推送到 `green-version`。在 Actions 页面选择该分支，构建使用所选分支的提交，而不是自动选默认分支。
+2. 打开 **Actions → Publish Windows portable ZIP → Run workflow**。
+3. 在 `release_tag` 中填写唯一标签，格式为 `portable-v<当前应用版本>-<正整数构建号>`。应用版本从当前源码清单读取，例如当前版本是 `1.9.1` 时第一次填 `portable-v1.9.1-1`，同一版本再次发布填 `portable-v1.9.1-2`；应用版本升到 `1.9.2` 后使用 `portable-v1.9.2-1`。不要为了 ZIP 修改应用版本。
+4. 点击 **Run workflow** 并等待结束。工作流会自动测试、编译、打包 ZIP、检查压缩包并生成 SHA-256，然后自动发布；你不需要手动上传 ZIP。
+5. 成功后打开公开 Release，确认包含 `haxsd-byok-<版本>-windows-x64.zip` 和对应的 `.sha256` 文件，再分享该 Release 或 ZIP 链接。公开仓库中的 Release 附件无需登录即可下载；此 ZIP Release 不设为 Latest，也不参与应用内更新。
+6. 如果该标签已存在，工作流会拒绝覆盖。若发布失败且留下草稿，先检查失败原因；修复后使用新的构建号重新发布，不要复用或删除旧标签/草稿。
+
+Release 页面：`https://github.com/violet-mio/haxsd-byok/releases`。直链格式如下；将示例标签和版本替换为本次值：
+
+```text
+https://github.com/violet-mio/haxsd-byok/releases/download/portable-v1.9.1-1/haxsd-byok-1.9.1-windows-x64.zip
+```
+
+Release 附件为免安装 ZIP 和同名追加 `.sha256` 的校验文件。校验文件按 `<小写 SHA-256>  <ZIP 文件名>` 加 LF 换行保存，不放进应用 ZIP 内。工作流 Artifacts 仅用于中间传递并保留 30 天；正式公开下载使用 Release 附件，不受这个 Artifact 保留期限制。
+
+### 文件与恢复要求
+
+- `.github/workflows/portable-release.yml`：手动输入、所有者/仓库/分支限制、源码提交固定、Windows 构建、ZIP 检查、任务隔离与发布调用。
+- `.github/scripts/publish-portable-release.mjs`：输入校验、重名检查、草稿创建、附件下载校验及公开发布，所有 GitHub 操作显式指定仓库。
+- `.github/scripts/publish-portable-release.test.mjs`：使用模拟 GitHub 调用检查发布顺序、重名/权限/损坏文件拒绝及工作流接入；测试本身不会创建真实 Release。
+- 复用现有 `package-portable.ps1`、其测试、无签名配置和 x64 加载器，保留第 1 节的 ZIP 契约。
+- 合并上游时保留这条已存在的独立发布能力及测试。第 7、8 节默认禁止实际发布，表示同步或重建任务不能擅自启动它，不表示要删除它。只有用户明确要求公开发布时才运行此入口。
+
+在仓库根目录验证：
+
+```powershell
+node --test .github/scripts/package-portable.test.mjs .github/scripts/publish-portable-release.test.mjs
+if ($LASTEXITCODE -ne 0) { throw '免安装打包或发布测试失败' }
+```
+
+### 失败与验收
+
+发布流程不覆盖已有标签或 Release，不使用 `--clobber`。发布前失败时不转正草稿，已创建的失败草稿留待检查；自动重跑同一标签也会拒绝。修复原因后改用新的构建号，不能自动删除旧草稿、移动标签或覆盖已公开附件。
+
+本地测试通过只能证明测试覆盖的归档行为与发布控制逻辑，不能证明 GitHub 权限、真实编译或匿名下载已通过。首次运行后应分别验收：GitHub 工作流成功、Release 为公开且非 prerelease/非 Latest、附件与校验值一致，以及未登录窗口能下载指定 ZIP。真实 Windows 启动另按开发指南验收。

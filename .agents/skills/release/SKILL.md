@@ -5,6 +5,19 @@ description: Prepare, authorize, publish, troubleshoot, and verify Cursor BYOK d
 
 # Desktop release
 
+## Fork portable publication exception
+
+For `violet-mio/haxsd-byok` only, `.github/workflows/portable-release.yml` is a separate, explicitly requested manual publication path. It does not replace the upstream installer pipeline. The rules in the remaining sections apply to the upstream signed installer release, not this fork-only ZIP path.
+
+- Require explicit authorization from the fork owner for a live publication; preparing code is not publication authorization. The workflow also requires `github.actor == github.repository_owner`, the exact fork repository, and `green-version`.
+- Use `portable-v<app-version>-<positive build number>` tags on the exact selected commit. Existing tags or Releases, including drafts, must fail rather than be overwritten.
+- Publish an ordinary public Release with `prerelease: false` and `latest: false`. This exception to the upstream Latest rule prevents ZIP-only releases from replacing installer update releases.
+- Build with the unsigned override and `--no-bundle -- --locked`; ship only the verified ZIP and SHA-256 file. Do not use upstream signing secrets, change updater settings, or produce `latest.json`.
+- Create a draft only after checks pass, download and verify uploaded assets before publishing, and leave failures unpublished. A failed draft requires inspection and a new build number; never delete it automatically.
+- See `docs/portable-build.md`, section 9, for operator instructions and validation limits.
+
+## Upstream installer publication
+
 Release through `.github/workflows/release.yml`. The pipeline ships one updater format: Tauri's `latest.json` (the legacy `update.json` is no longer produced).
 
 ## Publication authority
