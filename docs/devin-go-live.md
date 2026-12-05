@@ -4,7 +4,7 @@
 
 ## 1. 准备应用与模型
 
-从 [Releases](https://github.com/haxsd/haxsd-byok/releases/latest) 安装，在「模型」页添加并测试一个模型。地址、Key、模型 ID 和协议需匹配服务商；测试是真实请求。
+从 [Releases](https://github.com/haxsd/haxsd-byok/releases/latest) 安装；需要免安装版本时可打开[免安装版本](https://github.com/violet-mio/haxsd-byok/releases)。在「模型」页添加并测试一个模型。地址、Key、模型 ID 和协议需匹配服务商；测试是真实请求。
 
 ## 2. 配置模型与网关
 
