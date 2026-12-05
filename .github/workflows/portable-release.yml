@@ -1,0 +1,145 @@
+name: Publish Windows portable ZIP
+
+# Fork-only publication. The upstream signed installer workflow is unchanged.
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Unique tag: portable-v<app version>-<build number>, e.g. portable-v1.9.1-1"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: portable-release
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: >-
+      github.repository == 'violet-mio/haxsd-byok' &&
+      github.actor == github.repository_owner &&
+      github.triggering_actor == github.repository_owner &&
+      github.ref == 'refs/heads/green-version'
+    runs-on: windows-latest
+    timeout-minutes: 90
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: ". -> target"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/desktop/package-lock.json
+
+      - name: Verify source version and release tag
+        id: version
+        env:
+          RELEASE_TAG: ${{ inputs.release_tag }}
+          SOURCE_SHA: ${{ github.sha }}
+        run: |
+          $package = Get-Content apps/desktop/package.json -Raw | ConvertFrom-Json
+          $tauri = Get-Content apps/desktop/src-tauri/tauri.conf.json -Raw | ConvertFrom-Json
+          $lockJson = node -p "JSON.stringify([require('./apps/desktop/package-lock.json').version, require('./apps/desktop/package-lock.json').packages[''].version])"
+          if ($LASTEXITCODE -ne 0) { throw 'Cannot read npm lockfile versions' }
+          $lockVersions = $lockJson | ConvertFrom-Json
+          $metadataJson = cargo metadata --locked --format-version 1
+          if ($LASTEXITCODE -ne 0) { throw 'Cargo lockfile verification failed' }
+          $metadata = $metadataJson | ConvertFrom-Json
+          $desktop = @($metadata.packages | Where-Object name -eq 'haxsd-byok-desktop')
+          $env:APP_VERSION = $package.version
+          if ($desktop.Count -ne 1) { throw 'Desktop package not found' }
+          foreach ($other in @($tauri.version, $lockVersions[0], $lockVersions[1], $desktop[0].version)) {
+            if ($other -cne $env:APP_VERSION) { throw 'Desktop versions differ' }
+          }
+          node --input-type=module -e "import { validateReleaseInputs } from './.github/scripts/publish-portable-release.mjs'; validateReleaseInputs({ repository: process.env.GITHUB_REPOSITORY, tag: process.env.RELEASE_TAG, version: process.env.APP_VERSION, sha: process.env.SOURCE_SHA });"
+          if ($LASTEXITCODE -ne 0) { throw 'Invalid portable release inputs' }
+          "version=$env:APP_VERSION" >> $env:GITHUB_OUTPUT
+
+      - name: Install frontend dependencies
+        working-directory: apps/desktop
+        run: npm ci
+
+      - name: Test portable packaging and publication
+        run: node --test .github/scripts/package-portable.test.mjs .github/scripts/publish-portable-release.test.mjs
+
+      - name: Check frontend
+        working-directory: apps/desktop
+        run: npm run check
+
+      - name: Build without installer or updater signatures
+        working-directory: apps/desktop
+        run: npm run tauri:build -- --no-bundle --config ../../.github/tauri-build-unsigned.json -- --locked
+
+      - name: Package Windows portable ZIP
+        env:
+          APP_VERSION: ${{ steps.version.outputs.version }}
+        run: ./.github/scripts/package-portable.ps1 -Version $env:APP_VERSION
+
+      - name: Verify ZIP and write SHA-256 checksum
+        env:
+          APP_VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          $asset = "haxsd-byok-$env:APP_VERSION-windows-x64.zip"
+          $zip = Join-Path target/portable $asset
+          python -c "import sys,zipfile; z=zipfile.ZipFile(sys.argv[1]); assert sorted(z.namelist()) == ['WebView2Loader.dll', 'haxsd-byok-desktop.exe']; assert all(e.file_size > 0 for e in z.infolist()); assert z.testzip() is None; z.close()" $zip
+          if ($LASTEXITCODE -ne 0) { throw 'ZIP integrity check failed' }
+          $hash = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLowerInvariant()
+          Set-Content -LiteralPath "$zip.sha256" -Value "$hash  $asset`n" -Encoding ascii -NoNewline
+
+      - name: Upload verified portable assets
+        uses: actions/upload-artifact@v4
+        with:
+          name: portable-release-${{ github.sha }}
+          path: |
+            target/portable/haxsd-byok-${{ steps.version.outputs.version }}-windows-x64.zip
+            target/portable/haxsd-byok-${{ steps.version.outputs.version }}-windows-x64.zip.sha256
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 30
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: portable-release-${{ github.sha }}
+          path: portable-release
+
+      - name: Publish verified portable release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+          APP_VERSION: ${{ needs.build.outputs.version }}
+          SOURCE_SHA: ${{ github.sha }}
+          ASSET_DIRECTORY: portable-release
+        run: node .github/scripts/publish-portable-release.mjs
