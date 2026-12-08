@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { api, configuredPluginModels, type Model, type ModelInput } from "../../shared/api";
 import { clientErrorText } from "../harness/harnessErrorText";
 import { CursorModelCards, cursorModelGroups, type CursorModelGroup, type CursorModelGrouping } from "./CursorModelCards";
+import { ProviderKeysTab } from "./provider-keys/ProviderKeysTab";
 import { CursorModelEditor, emptyCursorModelDraft, type CursorModelDraft } from "./CursorModelEditor";
 import { CursorModelTestResult, type CursorModelTestState } from "./CursorModelTestResult";
 import { classifyModelTestFailure } from "./modelTestOutcome";
@@ -58,6 +59,7 @@ export function ModelLibraryPage() {
   const [batchTesting, setBatchTesting] = useState(false);
   const [batchProgress, setBatchProgress] = useState<{ done: number; total: number } | null>(null);
   const [grouping, setGrouping] = useState<CursorModelGrouping>("flat");
+  const [libraryView, setLibraryView] = useState<"models" | "providerKeys">("models");
   const [search, setSearch] = useState("");
   const [settingsGroup, setSettingsGroup] = useState<CursorModelGroup | null>(null);
   const [groupNameDraft, setGroupNameDraft] = useState("");
@@ -428,7 +430,9 @@ export function ModelLibraryPage() {
     }
   }, [message]);
 
-  const estimatedListViewport = grouping === "flat" ? Math.ceil(models.length / 3) * 210 + 260 : 420;
+  const estimatedListViewport = libraryView === "providerKeys"
+    ? Math.max(520, providerGroups.length * 64 + 300)
+    : grouping === "flat" ? Math.ceil(models.length / 3) * 210 + 260 : 420;
 
   // 旧版模型配置的导入入口只有一个实例：页面动作区按钮和确认对话框都来自它。
   // 模型库已经装了模型时这条入口同样可用——旧配置里常有几个只在旧版里存在的地址。
@@ -477,6 +481,16 @@ export function ModelLibraryPage() {
         />;
 
     const content = <div className={styles.page}>
+      <Segmented
+        ariaLabel={t("模型库视图")}
+        value={libraryView}
+        options={[
+          { value: "models" as const, label: t("模型列表") },
+          { value: "providerKeys" as const, label: t("供应商密钥") },
+        ]}
+        onChange={setLibraryView}
+      />
+      {libraryView === "providerKeys" ? <ProviderKeysTab /> : <>
       <Card className={styles.modelToolbar}>
         <SearchInput
           className={styles.modelSearch}
@@ -524,6 +538,7 @@ export function ModelLibraryPage() {
                 : <Fact key={kind} label={t("测试失败")} value={String(testedFailed)} tone={testedFailed > 0 ? "bad" : "none"} />)}
       </div>}
       {list}
+      </>}
     </div>;
 
     return <>

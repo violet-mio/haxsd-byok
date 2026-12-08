@@ -9,6 +9,7 @@ mod models;
 mod overview;
 mod plugins;
 mod ports;
+mod provider_keys;
 mod service;
 mod settings;
 
@@ -42,7 +43,7 @@ use crate::devin::gateway::DevinListening;
 pub use service::{
     CallDetail, CallSummary, ControlService, DevinStatus, DiscoveredModels,
     LegacyModelImportPreview, LegacyModelImportResult, ModelConnectivityResult,
-    ModelDiscoveryInput, ObservabilitySettings,
+    ModelDiscoveryInput, ObservabilitySettings, ProviderKeyGroup, ProviderKeyReference,
 };
 
 pub fn web_router(service: ControlService, assets: impl AsRef<std::path::Path>) -> Router {
@@ -169,6 +170,11 @@ pub fn api_router(service: ControlService) -> Router {
             get(models::preview_v0049).post(models::import_v0049),
         )
         .route("/__byok-api__/api/models/order", put(models::reorder))
+        .route("/__byok-api__/api/provider-keys", get(provider_keys::list))
+        .route(
+            "/__byok-api__/api/provider-keys/{key_id}",
+            get(provider_keys::reveal),
+        )
         .route("/__byok-api__/api/overview", get(overview::get))
         .route(
             "/__byok-api__/api/models/{model_hash}",

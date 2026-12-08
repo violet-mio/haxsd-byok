@@ -21,12 +21,14 @@ mod calls;
 mod devin;
 mod models;
 mod plugins;
+mod provider_keys;
 mod settings;
 
 pub use models::{
     DiscoveredModels, LegacyModelImportPreview, LegacyModelImportResult, ModelConnectivityResult,
     ModelDiscoveryInput,
 };
+pub use provider_keys::{ProviderKeyGroup, ProviderKeyReference};
 
 #[derive(Clone)]
 pub struct ControlService {

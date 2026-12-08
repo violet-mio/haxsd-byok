@@ -19,6 +19,7 @@ import type {
   LlmCall,
   Model,
   ModelTokenPricing,
+  ProviderKeyGroup,
   TokenPricingSettings,
   VisionSettings,
   Overview,
@@ -50,6 +51,47 @@ const models: Model[] = [
   createModel({ hash: "mock-mistral-large", order: 15, name: "Mistral Large", type: "openai", url: "https://api.mistral.ai", modelId: "mistral-large-latest", endpoint: "/v1/chat/completions" }),
   createModel({ hash: "mock-mistral-small", order: 16, name: "Mistral Small", type: "openai", url: "https://api.mistral.ai", modelId: "mistral-small-latest", endpoint: "/v1/chat/completions" }),
 ];
+
+function demoApiKeyForModel(model: Model): string {
+  if (model.model_hash === "mock-o3") return "demo-openai-secondary-key";
+  return `demo-${new URL(model.base_url).hostname}-key`;
+}
+
+function demoProviderKeyGroups(): ProviderKeyGroup[] {
+  const groups = new Map<string, {
+    id: string;
+    label: string;
+    address: string;
+    model_count: number;
+    credentials: Map<string, { id: string; usage_count: number }>;
+  }>();
+
+  for (const model of models) {
+    const address = model.base_url.trim().replace(/\/+$/, "");
+    let group = groups.get(address);
+    if (!group) {
+      group = {
+        id: address,
+        label: model.group_name?.trim() || new URL(address).hostname,
+        address,
+        model_count: 0,
+        credentials: new Map(),
+      };
+      groups.set(address, group);
+    }
+    group.model_count += 1;
+
+    const apiKey = demoApiKeyForModel(model);
+    const credential = group.credentials.get(apiKey);
+    if (credential) credential.usage_count += 1;
+    else group.credentials.set(apiKey, { id: model.model_hash, usage_count: 1 });
+  }
+
+  return [...groups.values()].map(({ credentials, ...group }) => ({
+    ...group,
+    credentials: [...credentials.values()],
+  }));
+}
 
 const calls: LlmCall[] = Array.from({ length: 24 }, (_, index) => {
   const model = models[index % models.length];
@@ -257,6 +299,15 @@ export function installDemoApi() {
     const body = await readBody(input, init);
 
     if (path === "/app-info") return json({ version: appVersion, executable_path: "D:\\haxsd-byok\\haxsd-byok-desktop.exe", data_dir: "C:\\Users\\demo\\.haxsd-byok" });
+    if (path === "/provider-keys" && method === "GET") return json(demoProviderKeyGroups());
+    if (/^\/provider-keys\/[^/]+$/.test(path) && method === "GET") {
+      const keyId = decodeURIComponent(path.slice("/provider-keys/".length));
+      const model = models.find((candidate) => candidate.model_hash === keyId);
+      if (!model) return json(errorBody(404, "provider API Key not found"), 404);
+      const response = json({ api_key: demoApiKeyForModel(model) });
+      response.headers.set("cache-control", "no-store");
+      return response;
+    }
     if (path === "/models" && method === "GET") return json(models);
     if (path === "/models" && method === "POST") return json(models);
     if (path === "/models/order") return json(models);

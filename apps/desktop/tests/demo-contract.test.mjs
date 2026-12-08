@@ -33,7 +33,7 @@ function demoPatterns() {
     patterns.add(`${match[1]}*`);
   }
   // 模型相关端点用正则匹配；形状变了必须同步这里，否则下面的覆盖断言会失明。
-  for (const shape of ["/models/*/duplicate", "/models/*/test/*", "/models/*"]) {
+  for (const shape of ["/models/*/duplicate", "/models/*/test/*", "/models/*", "/provider-keys/*"]) {
     patterns.add(shape);
   }
   return [...patterns];

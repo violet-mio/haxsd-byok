@@ -76,6 +76,20 @@ export interface ModelInput {
   supports_images?: boolean;
 }
 
+export interface ProviderKeyGroup {
+  id: string;
+  label: string;
+  address: string;
+  model_count: number;
+  credentials: ProviderKeyReference[];
+}
+
+/** A non-secret handle used only to fetch one configured key after a click. */
+export interface ProviderKeyReference {
+  id: string;
+  usage_count: number;
+}
+
 export interface ModelDiscoveryInput {
   type: ModelType;
   base_url: string;
@@ -1049,6 +1063,28 @@ function usableRows<T>(payload: unknown, identityField: string, label: string, r
   return rows as T[];
 }
 
+/** 分组元数据只包含不含密钥值的读取句柄。 */
+function usableProviderKeyGroups(payload: unknown): ProviderKeyGroup[] {
+  const rows = usableRows<ProviderKeyGroup>(payload, "id", "供应商密钥", ["credentials"]);
+  const groups = rows.filter((group) => (
+    typeof group.label === "string"
+    && typeof group.address === "string"
+    && Number.isSafeInteger(group.model_count)
+    && group.model_count >= 0
+    && group.credentials.every((credential) => (
+      typeof credential === "object"
+      && credential !== null
+      && typeof credential.id === "string"
+      && Number.isSafeInteger(credential.usage_count)
+      && credential.usage_count > 0
+    ))
+  ));
+  if (groups.length !== rows.length) {
+    console.warn(`[api] 供应商密钥：丢弃了 ${rows.length - groups.length} 条结构不完整的数据`);
+  }
+  return groups;
+}
+
 /** 单个对象的接口：结构不对时给一句用户能读懂的失败，而不是把渲染带崩。 */
 function requireRow<T>(payload: unknown, identityField: string, label: string): T {
   if (typeof payload !== "object" || payload === null || typeof (payload as Record<string, unknown>)[identityField] !== "string") {
@@ -1516,6 +1552,12 @@ function devinHostBody(path?: string, installRoot?: string, force = false): stri
 export const api = {
   appInfo: () => request<AppInfo>("/app-info"),
   models: (signal?: AbortSignal) => request<unknown>("/models", { signal }).then(rows => usableRows<Model>(rows, "model_hash", "模型列表")),
+  providerKeyGroups: (signal?: AbortSignal) => request<unknown>("/provider-keys", { signal }).then(usableProviderKeyGroups),
+  revealProviderKey: (keyId: string, signal?: AbortSignal) => request<unknown>(`/provider-keys/${encodeURIComponent(keyId)}`, { signal, cache: "no-store" }).then((payload) => {
+    const result = payload as { api_key?: unknown } | null;
+    if (typeof result?.api_key !== "string" || result.api_key === "") throw unusableRead("供应商密钥");
+    return result.api_key;
+  }),
   createModels: (models: ModelInput[]) => request<unknown>("/models", { method: "POST", body: JSON.stringify({ models }) }).then(rows => usableRows<Model>(rows, "model_hash", "模型库")),
   duplicateModel: (hash: string, displayName: string) => request<unknown>(`/models/${encodeURIComponent(hash)}/duplicate`, { method: "POST", body: JSON.stringify({ display_name: displayName }) }).then(row => requireRow<Model>(row, "model_hash", "复制模型")),
   reorderModels: (modelHashes: string[]) => request<unknown>("/models/order", { method: "PUT", body: JSON.stringify({ model_hashes: modelHashes }) }).then(rows => usableRows<Model>(rows, "model_hash", "模型库")),

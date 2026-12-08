@@ -1,0 +1,163 @@
+@use "../../../styles/typography" as type;
+
+.root {
+  display: grid;
+  gap: var(--oa-space-3);
+}
+
+.hint,
+.error {
+  margin: 0;
+  font-size: type.$font-size-2xs;
+  line-height: 1.5;
+}
+
+.hint { color: var(--vscode-descriptionForeground); }
+.error { color: var(--vscode-errorForeground); }
+
+.providers {
+  display: flex;
+  flex-direction: column;
+  gap: var(--oa-space-2);
+}
+
+.providerCard {
+  padding: 2px var(--oa-space-3) var(--oa-space-3);
+}
+
+.providerHeader {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.providerToggle {
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--oa-space-2);
+  padding: var(--oa-space-2) 2px;
+  color: var(--vscode-foreground);
+  text-align: left;
+  background: transparent;
+  border: 0;
+  font: inherit;
+  font-size: type.$font-size-xs;
+  font-weight: type.$font-weight-medium;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--oa-focus-ring);
+  }
+}
+
+.chevron {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  color: var(--vscode-descriptionForeground);
+  transition: transform var(--oa-transition-base);
+
+  &[data-open="true"] { transform: rotate(90deg); }
+}
+
+.providerName {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.count,
+.keyCountBadge {
+  flex: 0 0 auto;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: type.$font-size-3xs;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.count {
+  color: var(--vscode-descriptionForeground);
+  background: color-mix(in srgb, var(--vscode-foreground) 8%, transparent);
+}
+
+.keyCountBadge {
+  color: var(--oa-accent);
+  background: var(--oa-accent-soft);
+}
+
+.details {
+  display: grid;
+  gap: var(--oa-space-3);
+  padding: var(--oa-space-2) 2px 0;
+  border-top: 1px solid var(--oa-border);
+}
+
+.field {
+  min-width: 0;
+  display: grid;
+  gap: var(--oa-space-1);
+}
+
+.fieldHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--oa-space-2);
+}
+
+.label,
+.keyLabel {
+  color: var(--vscode-descriptionForeground);
+  font-size: type.$font-size-2xs;
+  font-weight: type.$font-weight-medium;
+}
+
+.keyCount,
+.timer,
+.unconfigured {
+  color: var(--vscode-descriptionForeground);
+  font-size: type.$font-size-3xs;
+}
+
+.valueField {
+  min-width: 0;
+  min-height: 34px;
+  display: flex;
+  align-items: center;
+  gap: var(--oa-space-2);
+  padding: 0 var(--oa-space-1) 0 var(--oa-space-3);
+  background: var(--vscode-input-background);
+  border: 1px solid var(--oa-border);
+  border-radius: var(--oa-radius-md);
+}
+
+.address,
+.secret {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--vscode-foreground);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.address {
+  font-size: type.$font-size-xs;
+}
+
+.secret {
+  font-family: var(--oa-code-font);
+  font-size: type.$font-size-2xs;
+  user-select: none;
+}
+
+.state {
+  padding: var(--oa-space-3) 0;
+  color: var(--vscode-descriptionForeground);
+  font-size: type.$font-size-xs;
+}

@@ -134,7 +134,7 @@
       "refs": [
         {
           "file": "features/models/ModelLibraryPage.tsx",
-          "line": 523,
+          "line": 537,
           "column": 43
         }
       ]
@@ -211,6 +211,11 @@
           "file": "features/models/CursorSettingsPage.tsx",
           "line": 432,
           "column": 51
+        },
+        {
+          "file": "features/models/provider-keys/ProviderKeysTab.tsx",
+          "line": 156,
+          "column": 18
         }
       ]
     },
@@ -294,7 +299,7 @@
       "refs": [
         {
           "file": "features/models/ModelLibraryPage.tsx",
-          "line": 519,
+          "line": 533,
           "column": 39
         }
       ]
@@ -491,7 +496,7 @@
       "refs": [
         {
           "file": "features/models/ModelLibraryPage.tsx",
-          "line": 285,
+          "line": 287,
           "column": 27
         }
       ]
@@ -728,7 +733,7 @@
         },
         {
           "file": "features/models/ModelLibraryPage.tsx",
-          "line": 620,
+          "line": 635,
           "column": 73
         }
       ]
@@ -817,7 +822,7 @@
       "refs": [
         {
           "file": "features/models/ModelLibraryPage.tsx",
-          "line": 648,
+          "line": 663,
           "column": 89
         }
       ]
@@ -1558,7 +1563,7 @@
         },
         {
           "file": "features/models/ModelLibraryPage.tsx",
-          "line": 647,
+          "line": 662,
           "column": 36
         }
       ]
@@ -1582,7 +1587,7 @@
       "refs": [
         {
           "file": "features/models/ModelLibraryPage.tsx",
-          "line": 510,
+          "line": 524,
           "column": 15
         }
       ]
@@ -1885,17 +1890,17 @@
         },
         {
           "file": "features/models/ModelLibraryPage.tsx",
-          "line": 456,
+          "line": 460,
           "column": 130
         },
         {
           "file": "features/models/ModelLibraryPage.tsx",
-          "line": 535,
+          "line": 550,
           "column": 49
         },
         {
           "file": "features/models/ModelLibraryPage.tsx",
-          "line": 545,
+          "line": 560,
           "column": 76
         }
       ]
@@ -2262,7 +2267,7 @@
       "refs": [
         {
           "file": "features/models/ModelLibraryPage.tsx",
-          "line": 568,
+          "line": 583,
           "column": 66
         }
       ]
@@ -2586,6 +2591,18 @@
         }
       ]
     },
+    "1e77b474e8864a43": {
+      "source": "还没有供应商配置",
+      "kind": "text",
+      "placeholders": [],
+      "refs": [
+        {
+          "file": "features/models/provider-keys/ProviderKeysTab.tsx",
+          "line": 128,
+          "column": 12
+        }
+      ]
+    },
     "1eabaf7e39562ebe": {
       "source": "WAL 文件 {size}",
       "kind": "template",
@@ -2781,7 +2798,7 @@
       "refs": [
         {
           "file": "features/models/ModelLibraryPage.tsx",
-          "line": 624,
+          "line": 639,
           "column": 89
         }
       ]
@@ -2933,7 +2950,7 @@
       "refs": [
         {
           "file": "features/models/ModelLibraryPage.tsx",
-          "line": 493,
+          "line": 507,
           "column": 90
         }
       ]
@@ -3372,7 +3389,7 @@
       "refs": [
         {
           "file": "features/models/ModelLibraryPage.tsx",
-          "line": 451,
+          "line": 455,
           "column": 22
         }
       ]
@@ -3650,7 +3667,7 @@
         },
         {
           "file": "features/models/ModelLibraryPage.tsx",
-          "line": 623,
+          "line": 638,
           "column": 186
         }
       ]
@@ -3719,7 +3736,7 @@
         },
         {
           "file": "features/models/ModelLibraryPage.tsx",
-          "line": 568,
+          "line": 583,
           "column": 90
         },
         {
@@ -3922,7 +3939,7 @@
       "refs": [
         {
           "file": "features/models/ModelLibraryPage.tsx",
-          "line": 654,
+          "line": 669,
           "column": 70
         }
       ]
@@ -3992,7 +4009,7 @@
         },
         {
           "file": "features/models/ModelLibraryPage.tsx",
-          "line": 568,
+          "line": 583,
           "column": 113
         },
         {
@@ -4287,12 +4304,12 @@
         },
         {
           "file": "features/models/ModelLibraryPage.tsx",
-          "line": 561,
+          "line": 576,
           "column": 37
         },
         {
           "file": "features/models/ModelLibraryPage.tsx",
-          "line": 564,
+          "line": 579,
           "column": 43
         }
       ]
@@ -4465,7 +4482,7 @@
       "refs": [
         {
           "file": "features/models/ModelLibraryPage.tsx",
-          "line": 489,
+          "line": 503,
           "column": 22
         }
       ]
@@ -4658,7 +4675,7 @@
         },
         {
           "file": "features/models/ModelLibraryPage.tsx",
-          "line": 532,
+          "line": 547,
           "column": 25
         },
         {
@@ -5399,7 +5416,7 @@
       "refs": [
         {
           "file": "features/models/ModelLibraryPage.tsx",
-          "line": 508,
+          "line": 522,
           "column": 17
         }
       ]
@@ -5596,7 +5613,7 @@
       "refs": [
         {
           "file": "features/models/ModelLibraryPage.tsx",
-          "line": 486,
+          "line": 500,
           "column": 24
         }
       ]
@@ -5615,6 +5632,25 @@
           "file": "features/devin/DevinSettingsPage.tsx",
           "line": 580,
           "column": 188
+        }
+      ]
+    },
+    "3f32020b8a47af59": {
+      "source": "{count} 把不同密钥",
+      "kind": "template",
+      "placeholders": [
+        "count"
+      ],
+      "refs": [
+        {
+          "file": "features/models/provider-keys/ProviderKeysTab.tsx",
+          "line": 153,
+          "column": 18
+        },
+        {
+          "file": "features/models/provider-keys/ProviderKeysTab.tsx",
+          "line": 171,
+          "column": 20
         }
       ]
     },
@@ -5663,7 +5699,7 @@
       "refs": [
         {
           "file": "features/models/ModelLibraryPage.tsx",
-          "line": 509,
+          "line": 523,
           "column": 17
         }
       ]
@@ -6319,7 +6355,7 @@
       "refs": [
         {
           "file": "features/models/ModelLibraryPage.tsx",
-          "line": 304,
+          "line": 306,
           "column": 27
         }
       ]
@@ -6651,7 +6687,7 @@
         },
         {
           "file": "features/models/ModelLibraryPage.tsx",
-          "line": 623,
+          "line": 638,
           "column": 34
         }
       ]
@@ -6678,7 +6714,7 @@
         },
         {
           "file": "features/models/ModelLibraryPage.tsx",
-          "line": 545,
+          "line": 560,
           "column": 1072
         }
       ]
@@ -6863,7 +6899,7 @@
         },
         {
           "file": "features/models/ModelLibraryPage.tsx",
-          "line": 441,
+          "line": 445,
           "column": 16
         }
       ]
@@ -6966,7 +7002,7 @@
       "refs": [
         {
           "file": "features/models/ModelLibraryPage.tsx",
-          "line": 182,
+          "line": 184,
           "column": 15
         }
       ]
@@ -7450,7 +7486,7 @@
       "refs": [
         {
           "file": "features/models/ModelLibraryPage.tsx",
-          "line": 357,
+          "line": 359,
           "column": 13
         }
       ]
@@ -7667,7 +7703,7 @@
       "refs": [
         {
           "file": "features/models/ModelLibraryPage.tsx",
-          "line": 557,
+          "line": 572,
           "column": 46
         }
       ]
@@ -7749,7 +7785,7 @@
       "refs": [
         {
           "file": "features/models/ModelLibraryPage.tsx",
-          "line": 427,
+          "line": 429,
           "column": 47
         }
       ]
@@ -7833,7 +7869,7 @@
         },
         {
           "file": "features/models/ModelLibraryPage.tsx",
-          "line": 623,
+          "line": 638,
           "column": 83
         }
       ]
@@ -7898,6 +7934,23 @@
           "file": "features/calls/CallTable.tsx",
           "line": 35,
           "column": 14
+        }
+      ]
+    },
+    "59157b857bf7afa3": {
+      "source": "查看 API Key",
+      "kind": "text",
+      "placeholders": [],
+      "refs": [
+        {
+          "file": "features/models/provider-keys/ProviderKeysTab.tsx",
+          "line": 200,
+          "column": 70
+        },
+        {
+          "file": "features/models/provider-keys/ProviderKeysTab.tsx",
+          "line": 201,
+          "column": 65
         }
       ]
     },
@@ -8006,7 +8059,7 @@
       "refs": [
         {
           "file": "features/models/ModelLibraryPage.tsx",
-          "line": 632,
+          "line": 647,
           "column": 63
         }
       ]
@@ -8030,7 +8083,7 @@
       "refs": [
         {
           "file": "features/models/ModelLibraryPage.tsx",
-          "line": 494,
+          "line": 508,
           "column": 82
         }
       ]
@@ -8777,22 +8830,22 @@
         },
         {
           "file": "shared/api.ts",
-          "line": 1057,
+          "line": 1093,
           "column": 21
         },
         {
           "file": "shared/api.ts",
-          "line": 1225,
+          "line": 1261,
           "column": 29
         },
         {
           "file": "shared/api.ts",
-          "line": 1250,
+          "line": 1286,
           "column": 29
         },
         {
           "file": "shared/api.ts",
-          "line": 1368,
+          "line": 1404,
           "column": 29
         }
       ]
@@ -8890,6 +8943,16 @@
           "file": "features/models/CursorModelCards.tsx",
           "line": 217,
           "column": 31
+        },
+        {
+          "file": "features/models/provider-keys/ProviderKeysTab.tsx",
+          "line": 191,
+          "column": 39
+        },
+        {
+          "file": "features/models/provider-keys/ProviderKeysTab.tsx",
+          "line": 192,
+          "column": 34
         },
         {
           "file": "features/plugins/PluginResourcePanels.tsx",
@@ -9065,7 +9128,7 @@
       "refs": [
         {
           "file": "features/models/ModelLibraryPage.tsx",
-          "line": 443,
+          "line": 447,
           "column": 102
         },
         {
@@ -9302,7 +9365,7 @@
       "refs": [
         {
           "file": "features/models/ModelLibraryPage.tsx",
-          "line": 532,
+          "line": 547,
           "column": 37
         }
       ]
@@ -9526,22 +9589,22 @@
         },
         {
           "file": "shared/api.ts",
-          "line": 1065,
+          "line": 1101,
           "column": 20
         },
         {
           "file": "shared/api.ts",
-          "line": 1225,
+          "line": 1261,
           "column": 41
         },
         {
           "file": "shared/api.ts",
-          "line": 1250,
+          "line": 1286,
           "column": 41
         },
         {
           "file": "shared/api.ts",
-          "line": 1368,
+          "line": 1404,
           "column": 41
         }
       ]
@@ -9673,7 +9736,7 @@
       "refs": [
         {
           "file": "features/models/ModelLibraryPage.tsx",
-          "line": 411,
+          "line": 413,
           "column": 23
         },
         {
@@ -9818,7 +9881,7 @@
       "refs": [
         {
           "file": "shared/api.ts",
-          "line": 1627,
+          "line": 1669,
           "column": 23
         }
       ]
@@ -10097,7 +10160,7 @@
       "refs": [
         {
           "file": "features/models/ModelLibraryPage.tsx",
-          "line": 492,
+          "line": 506,
           "column": 37
         }
       ]
@@ -10214,7 +10277,7 @@
       "refs": [
         {
           "file": "features/models/ModelLibraryPage.tsx",
-          "line": 449,
+          "line": 453,
           "column": 24
         }
       ]
@@ -10368,7 +10431,7 @@
         },
         {
           "file": "features/models/ModelLibraryPage.tsx",
-          "line": 524,
+          "line": 538,
           "column": 43
         }
       ]
@@ -10507,7 +10570,7 @@
       "refs": [
         {
           "file": "shared/api.ts",
-          "line": 1614,
+          "line": 1656,
           "column": 43
         }
       ]
@@ -10702,7 +10765,7 @@
         },
         {
           "file": "features/models/ModelLibraryPage.tsx",
-          "line": 618,
+          "line": 633,
           "column": 67
         }
       ]
@@ -10943,7 +11006,7 @@
       "refs": [
         {
           "file": "features/models/ModelLibraryPage.tsx",
-          "line": 453,
+          "line": 457,
           "column": 22
         }
       ]
@@ -11019,6 +11082,11 @@
       "placeholders": [],
       "refs": [
         {
+          "file": "features/models/provider-keys/ProviderKeysTab.tsx",
+          "line": 175,
+          "column": 93
+        },
+        {
           "file": "features/plugins/PluginManagementPage.tsx",
           "line": 376,
           "column": 82
@@ -11056,13 +11124,25 @@
       "refs": [
         {
           "file": "shared/api.ts",
-          "line": 997,
+          "line": 1011,
           "column": 11
         },
         {
           "file": "shell/OfflineBanner.tsx",
           "line": 80,
           "column": 16
+        }
+      ]
+    },
+    "812f3828b201bcf5": {
+      "source": "正在读取服务商信息…",
+      "kind": "text",
+      "placeholders": [],
+      "refs": [
+        {
+          "file": "features/models/provider-keys/ProviderKeysTab.tsx",
+          "line": 119,
+          "column": 54
         }
       ]
     },
@@ -11387,6 +11467,18 @@
         }
       ]
     },
+    "846f3b79b94f4a66": {
+      "source": "服务商地址",
+      "kind": "text",
+      "placeholders": [],
+      "refs": [
+        {
+          "file": "features/models/provider-keys/ProviderKeysTab.tsx",
+          "line": 162,
+          "column": 48
+        }
+      ]
+    },
     "84941ac6e844e7af": {
       "source": "显示全部",
       "kind": "text",
@@ -11637,6 +11729,23 @@
           "file": "features/tutorial/TutorialPage.tsx",
           "line": 116,
           "column": 15
+        }
+      ]
+    },
+    "86b7355ec3bd55ef": {
+      "source": "隐藏 API Key",
+      "kind": "text",
+      "placeholders": [],
+      "refs": [
+        {
+          "file": "features/models/provider-keys/ProviderKeysTab.tsx",
+          "line": 200,
+          "column": 52
+        },
+        {
+          "file": "features/models/provider-keys/ProviderKeysTab.tsx",
+          "line": 201,
+          "column": 47
         }
       ]
     },
@@ -12004,7 +12113,7 @@
       "refs": [
         {
           "file": "shared/api.ts",
-          "line": 1565,
+          "line": 1607,
           "column": 23
         }
       ]
@@ -12212,6 +12321,11 @@
           "column": 35
         },
         {
+          "file": "features/models/provider-keys/ProviderKeysTab.tsx",
+          "line": 99,
+          "column": 15
+        },
+        {
           "file": "features/plugins/PluginResourcePanels.tsx",
           "line": 144,
           "column": 19
@@ -12227,6 +12341,20 @@
           "file": "features/models/CursorGates.tsx",
           "line": 40,
           "column": 11
+        }
+      ]
+    },
+    "8fb97946e2fb6435": {
+      "source": "将在 {seconds} 秒后自动隐藏",
+      "kind": "template",
+      "placeholders": [
+        "seconds"
+      ],
+      "refs": [
+        {
+          "file": "features/models/provider-keys/ProviderKeysTab.tsx",
+          "line": 213,
+          "column": 26
         }
       ]
     },
@@ -12265,7 +12393,7 @@
       "refs": [
         {
           "file": "features/models/ModelLibraryPage.tsx",
-          "line": 655,
+          "line": 670,
           "column": 87
         }
       ]
@@ -12584,7 +12712,7 @@
         },
         {
           "file": "features/models/ModelLibraryPage.tsx",
-          "line": 485,
+          "line": 499,
           "column": 22
         }
       ]
@@ -12632,7 +12760,7 @@
       "refs": [
         {
           "file": "features/models/ModelLibraryPage.tsx",
-          "line": 580,
+          "line": 595,
           "column": 14
         }
       ]
@@ -13103,7 +13231,7 @@
       "refs": [
         {
           "file": "features/models/ModelLibraryPage.tsx",
-          "line": 355,
+          "line": 357,
           "column": 11
         }
       ]
@@ -13139,7 +13267,7 @@
       "refs": [
         {
           "file": "shared/api.ts",
-          "line": 1010,
+          "line": 1024,
           "column": 11
         }
       ]
@@ -13474,7 +13602,7 @@
         },
         {
           "file": "features/models/ModelLibraryPage.tsx",
-          "line": 540,
+          "line": 555,
           "column": 18
         },
         {
@@ -13807,7 +13935,7 @@
       "refs": [
         {
           "file": "features/models/ModelLibraryPage.tsx",
-          "line": 368,
+          "line": 370,
           "column": 22
         }
       ]
@@ -13987,12 +14115,12 @@
         },
         {
           "file": "features/models/ModelLibraryPage.tsx",
-          "line": 545,
+          "line": 560,
           "column": 644
         },
         {
           "file": "features/models/ModelLibraryPage.tsx",
-          "line": 555,
+          "line": 570,
           "column": 195
         },
         {
@@ -14156,7 +14284,7 @@
       "refs": [
         {
           "file": "features/models/ModelLibraryPage.tsx",
-          "line": 265,
+          "line": 267,
           "column": 15
         }
       ]
@@ -14341,7 +14469,7 @@
       "refs": [
         {
           "file": "features/models/ModelLibraryPage.tsx",
-          "line": 545,
+          "line": 560,
           "column": 1084
         }
       ]
@@ -14587,7 +14715,7 @@
       "refs": [
         {
           "file": "features/models/ModelLibraryPage.tsx",
-          "line": 521,
+          "line": 535,
           "column": 41
         }
       ]
@@ -14700,6 +14828,18 @@
           "file": "features/harness/HarnessCapabilities.tsx",
           "line": 19,
           "column": 7
+        }
+      ]
+    },
+    "aaadffe98769bad7": {
+      "source": "读取服务商信息失败",
+      "kind": "text",
+      "placeholders": [],
+      "refs": [
+        {
+          "file": "features/models/provider-keys/ProviderKeysTab.tsx",
+          "line": 122,
+          "column": 12
         }
       ]
     },
@@ -14868,6 +15008,18 @@
           "file": "features/settings/StorageSettingsCard.tsx",
           "line": 321,
           "column": 58
+        }
+      ]
+    },
+    "ac27ce16d762efef": {
+      "source": "供应商密钥",
+      "kind": "text",
+      "placeholders": [],
+      "refs": [
+        {
+          "file": "features/models/ModelLibraryPage.tsx",
+          "line": 489,
+          "column": 52
         }
       ]
     },
@@ -15359,7 +15511,7 @@
       "refs": [
         {
           "file": "features/models/ModelLibraryPage.tsx",
-          "line": 457,
+          "line": 461,
           "column": 110
         }
       ]
@@ -15576,8 +15728,22 @@
       "refs": [
         {
           "file": "features/models/ModelLibraryPage.tsx",
-          "line": 452,
+          "line": 456,
           "column": 51
+        }
+      ]
+    },
+    "b202d2ed29a0e444": {
+      "source": "读取 API Key 失败：{error}",
+      "kind": "template",
+      "placeholders": [
+        "error"
+      ],
+      "refs": [
+        {
+          "file": "features/models/provider-keys/ProviderKeysTab.tsx",
+          "line": 134,
+          "column": 63
         }
       ]
     },
@@ -15632,7 +15798,7 @@
         },
         {
           "file": "features/models/ModelLibraryPage.tsx",
-          "line": 555,
+          "line": 570,
           "column": 51
         }
       ]
@@ -15850,7 +16016,7 @@
       "refs": [
         {
           "file": "features/models/ModelLibraryPage.tsx",
-          "line": 442,
+          "line": 446,
           "column": 22
         }
       ]
@@ -15961,6 +16127,18 @@
         }
       ]
     },
+    "b80104c0b976276d": {
+      "source": "按服务商查看地址和 API Key；不展开模型列表。密钥默认隐藏，显示后 60 秒自动隐藏，同一时间只显示一把。",
+      "kind": "text",
+      "placeholders": [],
+      "refs": [
+        {
+          "file": "features/models/provider-keys/ProviderKeysTab.tsx",
+          "line": 133,
+          "column": 33
+        }
+      ]
+    },
     "b82899245ccc836f": {
       "source": "建议先登录再接管；未登录时 Codex 的 Work 界面可能拒绝本地任务，接管不会替你切换界面",
       "kind": "text",
@@ -15970,6 +16148,18 @@
           "file": "features/codex/codexConnectionView.ts",
           "line": 40,
           "column": 83
+        }
+      ]
+    },
+    "b82ff5b276a1fa8c": {
+      "source": "在模型库添加配置后，这里会显示服务商地址和 API Key。",
+      "kind": "text",
+      "placeholders": [],
+      "refs": [
+        {
+          "file": "features/models/provider-keys/ProviderKeysTab.tsx",
+          "line": 129,
+          "column": 18
         }
       ]
     },
@@ -16062,6 +16252,11 @@
           "column": 38
         },
         {
+          "file": "features/models/provider-keys/ProviderKeysTab.tsx",
+          "line": 124,
+          "column": 105
+        },
+        {
           "file": "features/settings/AppLifecycleSettingsCard.tsx",
           "line": 146,
           "column": 76
@@ -16150,7 +16345,7 @@
       "refs": [
         {
           "file": "features/models/ModelLibraryPage.tsx",
-          "line": 299,
+          "line": 301,
           "column": 29
         }
       ]
@@ -16232,7 +16427,7 @@
       "refs": [
         {
           "file": "features/models/ModelLibraryPage.tsx",
-          "line": 451,
+          "line": 455,
           "column": 52
         }
       ]
@@ -16307,7 +16502,7 @@
       "refs": [
         {
           "file": "features/models/ModelLibraryPage.tsx",
-          "line": 358,
+          "line": 360,
           "column": 13
         }
       ]
@@ -16331,7 +16526,7 @@
       "refs": [
         {
           "file": "features/models/ModelLibraryPage.tsx",
-          "line": 452,
+          "line": 456,
           "column": 22
         }
       ]
@@ -16436,7 +16631,7 @@
       "refs": [
         {
           "file": "shared/api.ts",
-          "line": 1638,
+          "line": 1680,
           "column": 43
         }
       ]
@@ -16666,12 +16861,12 @@
       "refs": [
         {
           "file": "features/models/ModelLibraryPage.tsx",
-          "line": 560,
+          "line": 575,
           "column": 47
         },
         {
           "file": "features/models/ModelLibraryPage.tsx",
-          "line": 563,
+          "line": 578,
           "column": 44
         }
       ]
@@ -16765,7 +16960,7 @@
       "refs": [
         {
           "file": "features/models/ModelLibraryPage.tsx",
-          "line": 453,
+          "line": 457,
           "column": 45
         }
       ]
@@ -17425,7 +17620,7 @@
       "refs": [
         {
           "file": "features/models/ModelLibraryPage.tsx",
-          "line": 545,
+          "line": 560,
           "column": 64
         }
       ]
@@ -17599,7 +17794,7 @@
         },
         {
           "file": "features/models/ModelLibraryPage.tsx",
-          "line": 517,
+          "line": 531,
           "column": 37
         },
         {
@@ -18372,6 +18567,18 @@
         }
       ]
     },
+    "d3302a7d4b5cebd6": {
+      "source": "模型库视图",
+      "kind": "text",
+      "placeholders": [],
+      "refs": [
+        {
+          "file": "features/models/ModelLibraryPage.tsx",
+          "line": 485,
+          "column": 20
+        }
+      ]
+    },
     "d34804363fc14b37": {
       "source": "Codex 网关端口",
       "kind": "text",
@@ -18413,7 +18620,7 @@
         },
         {
           "file": "features/models/ModelLibraryPage.tsx",
-          "line": 560,
+          "line": 575,
           "column": 29
         }
       ]
@@ -18466,7 +18673,7 @@
         },
         {
           "file": "features/models/ModelLibraryPage.tsx",
-          "line": 545,
+          "line": 560,
           "column": 1004
         },
         {
@@ -18775,7 +18982,7 @@
         },
         {
           "file": "features/models/ModelLibraryPage.tsx",
-          "line": 557,
+          "line": 572,
           "column": 29
         }
       ]
@@ -19095,7 +19302,7 @@
         },
         {
           "file": "features/models/ModelLibraryPage.tsx",
-          "line": 299,
+          "line": 301,
           "column": 76
         }
       ]
@@ -19701,7 +19908,7 @@
       "refs": [
         {
           "file": "features/models/ModelLibraryPage.tsx",
-          "line": 375,
+          "line": 377,
           "column": 79
         }
       ]
@@ -19876,7 +20083,7 @@
       "refs": [
         {
           "file": "features/models/ModelLibraryPage.tsx",
-          "line": 221,
+          "line": 223,
           "column": 23
         }
       ]
@@ -20493,6 +20700,20 @@
         }
       ]
     },
+    "e9f5c5e898471569": {
+      "source": "密钥 {index}",
+      "kind": "template",
+      "placeholders": [
+        "index"
+      ],
+      "refs": [
+        {
+          "file": "features/models/provider-keys/ProviderKeysTab.tsx",
+          "line": 182,
+          "column": 26
+        }
+      ]
+    },
     "e9fb38fd87890c68": {
       "source": "受管配置，按页面指引处理",
       "kind": "text",
@@ -20538,6 +20759,11 @@
           "file": "features/claude/ClaudeDesktopTab.tsx",
           "line": 163,
           "column": 22
+        },
+        {
+          "file": "features/models/ModelLibraryPage.tsx",
+          "line": 488,
+          "column": 46
         }
       ]
     },
@@ -20895,7 +21121,7 @@
       "refs": [
         {
           "file": "features/models/ModelLibraryPage.tsx",
-          "line": 622,
+          "line": 637,
           "column": 78
         }
       ]
@@ -21127,7 +21353,7 @@
       "refs": [
         {
           "file": "features/models/ModelLibraryPage.tsx",
-          "line": 236,
+          "line": 238,
           "column": 15
         }
       ]
@@ -21690,7 +21916,7 @@
       "refs": [
         {
           "file": "features/models/ModelLibraryPage.tsx",
-          "line": 448,
+          "line": 452,
           "column": 18
         }
       ]
@@ -21992,7 +22218,7 @@
       "refs": [
         {
           "file": "features/models/ModelLibraryPage.tsx",
-          "line": 541,
+          "line": 556,
           "column": 17
         }
       ]
