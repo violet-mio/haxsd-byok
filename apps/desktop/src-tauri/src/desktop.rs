@@ -74,6 +74,7 @@ struct DesktopRuntime {
     /// 没人 drop `WorkerGuard`。
     log_flush: Arc<LogFlush>,
     server_addr: std::net::SocketAddr,
+    provider_key_access_token: String,
 }
 
 impl DesktopRuntime {
@@ -225,14 +226,21 @@ fn default_window_size(app: &AppHandle) -> (f64, f64) {
 fn create_main_window(
     app: &AppHandle,
     address: std::net::SocketAddr,
+    provider_key_access_token: &str,
 ) -> tauri::Result<WebviewWindow> {
     let url = format!("http://{address}/__byok-api__/")
         .parse()
         .expect("local frontend URL");
     let (width, height) = default_window_size(app);
     let allowed_port = address.port();
+    let local_origin = format!("http://{address}");
+    // The token is random hexadecimal generated for this server process; inject it only into the local app document.
+    let initialization_script = format!(
+        "if (window.location.origin === '{local_origin}' && window.location.pathname.startsWith('/__byok-api__/')) {{ Object.defineProperty(window, '__HAXSD_BYOK_PROVIDER_KEY_ACCESS__', {{ value: '{provider_key_access_token}', writable: false, configurable: false }}); }}"
+    );
     let builder = WebviewWindowBuilder::new(app, MAIN_WINDOW_LABEL, WebviewUrl::External(url))
         .title("haxsd byok")
+        .initialization_script(initialization_script)
         .inner_size(width, height)
         .min_inner_size(880.0, 600.0)
         .center()
@@ -277,7 +285,7 @@ pub(crate) fn open_main_window(app: &AppHandle) -> tauri::Result<()> {
         return Ok(());
     };
     let address = runtime.server_addr;
-    let window = create_main_window(app, address)?;
+    let window = create_main_window(app, address, &runtime.provider_key_access_token)?;
     window.show()?;
     window.set_focus()?;
     Ok(())
@@ -349,8 +357,9 @@ fn setup_desktop(
         ));
         config
     };
-    let server = tauri::async_runtime::block_on(App::new(config))?
-        .merge_router(desktop_api_router(app.handle().clone()));
+    let server = tauri::async_runtime::block_on(App::new(config))?;
+    let provider_key_access_token = server.provider_key_access_token().to_owned();
+    let server = server.merge_router(desktop_api_router(app.handle().clone()));
     #[cfg(not(dev))]
     let server = server.merge_router(frontend::router(app.handle().clone()));
     let listener = tauri::async_runtime::block_on(server.bind())?;
@@ -397,6 +406,7 @@ fn setup_desktop(
         exit_code: AtomicI32::new(0),
         log_flush: log_flush.clone(),
         server_addr: address,
+        provider_key_access_token,
     });
     // 强杀/崩溃时没人走 disable()，留下的代理配置会让 Cursor 一直报"连不上代理"。
     // 助手进程专门负责那一刻的收尾。
@@ -740,6 +750,7 @@ mod tests {
             exit_code: AtomicI32::new(0),
             log_flush: Arc::new(LogFlush::inert()),
             server_addr: "127.0.0.1:0".parse().expect("static address"),
+            provider_key_access_token: "test-session-token".into(),
         }
     }
 

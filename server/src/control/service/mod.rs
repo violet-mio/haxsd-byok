@@ -38,6 +38,8 @@ pub struct ControlService {
     plugin_runtime: PluginRuntime,
     plugins: PluginRegistry,
     clients: crate::network::NetworkClients,
+    /// A process-scoped capability passed only to the embedded desktop WebView.
+    provider_key_access_token: String,
     /// 正在运行的 Devin 网关持有的端口。保存 Devin 设置时要靠它区分"占用者是
     /// 本应用自己"与"占用者是别的程序"；没在监听时三个端口都归别人判。
     devin_bound_ports: DevinListening,
@@ -120,6 +122,7 @@ impl ControlService {
             plugin_runtime,
             plugins,
             clients,
+            provider_key_access_token: uuid::Uuid::new_v4().simple().to_string(),
             devin_bound_ports,
             model_tests: ModelTests::default(),
         })
@@ -127,5 +130,39 @@ impl ControlService {
 
     pub fn cursor_harness(&self) -> &CursorHarness {
         &self.cursor_harness
+    }
+
+    pub(crate) fn provider_key_access_token(&self) -> &str {
+        &self.provider_key_access_token
+    }
+
+    pub(crate) fn authorizes_provider_key_access(&self, presented: &str) -> bool {
+        constant_time_equals(
+            self.provider_key_access_token.as_bytes(),
+            presented.as_bytes(),
+        )
+    }
+}
+
+fn constant_time_equals(expected: &[u8], presented: &[u8]) -> bool {
+    if expected.len() != presented.len() {
+        return false;
+    }
+    let mut difference = 0_u8;
+    for (expected, presented) in expected.iter().zip(presented) {
+        difference |= *expected ^ *presented;
+    }
+    difference == 0
+}
+
+#[cfg(test)]
+mod provider_key_access_tests {
+    use super::constant_time_equals;
+
+    #[test]
+    fn capability_comparison_requires_the_complete_token() {
+        assert!(constant_time_equals(b"session-token", b"session-token"));
+        assert!(!constant_time_equals(b"session-token", b"session-tokeN"));
+        assert!(!constant_time_equals(b"session-token", b"short"));
     }
 }

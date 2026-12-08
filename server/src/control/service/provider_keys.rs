@@ -7,12 +7,13 @@ use crate::{model::ModelConfig, Error, Result};
 
 use super::ControlService;
 
-/// 服务商密钥页只需要地址、计数和不含密钥值的按需读取句柄。
+/// 服务商密钥页只需要脱敏地址、计数和不含密钥值的按需读取句柄。
 #[derive(Clone, Debug, Serialize, PartialEq, Eq)]
 pub struct ProviderKeyGroup {
     pub id: String,
     pub label: String,
     pub address: String,
+    pub address_redacted: bool,
     pub model_count: usize,
     pub credentials: Vec<ProviderKeyReference>,
 }
@@ -28,6 +29,7 @@ struct GroupBuilder {
     id: String,
     label: String,
     address: String,
+    address_redacted: bool,
     model_count: usize,
     credentials: Vec<CredentialBuilder>,
 }
@@ -39,12 +41,12 @@ struct CredentialBuilder {
 }
 
 impl ControlService {
-    pub async fn provider_key_groups(&self) -> Result<Vec<ProviderKeyGroup>> {
+    pub(crate) async fn provider_key_groups(&self) -> Result<Vec<ProviderKeyGroup>> {
         Ok(group_provider_keys(self.store.models().await?))
     }
 
     /// 按需取回单条密钥；密钥值不会进入分组元数据或普通模型 DTO。
-    pub async fn provider_api_key(&self, key_id: &str) -> Result<String> {
+    pub(crate) async fn provider_api_key(&self, key_id: &str) -> Result<String> {
         let model = self.store.require_model(key_id).await?;
         if model.api_key.trim().is_empty() {
             return Err(Error::Config(
@@ -60,20 +62,23 @@ fn group_provider_keys(models: Vec<ModelConfig>) -> Vec<ProviderKeyGroup> {
     let mut groups = Vec::<GroupBuilder>::new();
 
     for model in models {
-        let address = normalize_address(&model.base_url);
-        let group_index = match group_indexes.get(&address) {
+        let address_key = normalize_address(&model.base_url);
+        let group_index = match group_indexes.get(&address_key) {
             Some(index) => *index,
             None => {
                 let index = groups.len();
+                let (address, address_redacted) = display_address(&model.base_url);
                 let label = provider_label(model.group_name.as_deref(), &address);
                 groups.push(GroupBuilder {
-                    id: address.clone(),
+                    // The client-side group key must not contain the configured URL.
+                    id: model.model_hash.clone(),
                     label,
-                    address: address.clone(),
+                    address,
+                    address_redacted,
                     model_count: 0,
                     credentials: Vec::new(),
                 });
-                group_indexes.insert(address.clone(), index);
+                group_indexes.insert(address_key, index);
                 index
             }
         };
@@ -105,6 +110,7 @@ fn group_provider_keys(models: Vec<ModelConfig>) -> Vec<ProviderKeyGroup> {
             id: group.id,
             label: group.label,
             address: group.address,
+            address_redacted: group.address_redacted,
             model_count: group.model_count,
             credentials: group
                 .credentials
@@ -118,8 +124,26 @@ fn group_provider_keys(models: Vec<ModelConfig>) -> Vec<ProviderKeyGroup> {
         .collect()
 }
 
+/// Normalizes the raw address only for server-side grouping; it is never serialized.
 fn normalize_address(address: &str) -> String {
     address.trim().trim_end_matches('/').to_owned()
+}
+
+/// The group key stays server-side; only a presentation-safe URL leaves this module.
+fn display_address(address: &str) -> (String, bool) {
+    let Ok(mut url) = Url::parse(address) else {
+        return ("—".into(), true);
+    };
+    let redacted = !url.username().is_empty()
+        || url.password().is_some()
+        || url.query().is_some()
+        || url.fragment().is_some();
+    if url.set_username("").is_err() || url.set_password(None).is_err() {
+        return ("—".into(), true);
+    }
+    url.set_query(None);
+    url.set_fragment(None);
+    (url.to_string().trim_end_matches('/').to_owned(), redacted)
 }
 
 fn provider_label(group_name: Option<&str>, address: &str) -> String {
@@ -193,7 +217,9 @@ mod tests {
 
         assert_eq!(groups.len(), 2);
         assert_eq!(groups[0].label, "Sample provider");
+        assert_eq!(groups[0].id, "hash-a");
         assert_eq!(groups[0].address, "https://api.example.com/v1");
+        assert!(!groups[0].address_redacted);
         assert_eq!(groups[0].model_count, 3);
         assert_eq!(groups[0].credentials.len(), 2);
         assert_eq!(groups[0].credentials[0].id, "hash-a");
@@ -208,5 +234,33 @@ mod tests {
         assert!(!serialized.contains("secret-two"));
         assert!(!serialized.contains("display_name"));
         assert!(!serialized.contains("model_id"));
+    }
+
+    #[test]
+    fn credentialed_addresses_are_redacted_from_group_metadata() {
+        let groups = group_provider_keys(vec![model(
+            "hash-url",
+            "https://url-user:url-password@api.example.com/v1?api_key=url-secret#fragment-secret",
+            None,
+            "configured-key-secret",
+        )]);
+
+        assert_eq!(groups.len(), 1);
+        assert_eq!(groups[0].id, "hash-url");
+        assert_eq!(groups[0].label, "api.example.com");
+        assert_eq!(groups[0].address, "https://api.example.com/v1");
+        assert!(groups[0].address_redacted);
+
+        let serialized = serde_json::to_string(&groups).unwrap();
+        for secret in [
+            "url-user",
+            "url-password",
+            "url-secret",
+            "fragment-secret",
+            "configured-key-secret",
+        ] {
+            assert!(!serialized.contains(secret));
+        }
+        assert!(!serialized.contains("https://url-user"));
     }
 }

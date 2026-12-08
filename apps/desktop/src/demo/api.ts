@@ -31,6 +31,7 @@ import type {
 import { inferModelFamily } from "../shared/utils/modelFamily";
 
 const API_ROOT = "/__byok-api__/api";
+const DEMO_PROVIDER_KEY_ACCESS_TOKEN = "demo-provider-key-session";
 const FIXED_NOW = Date.UTC(2026, 7, 27, 8, 0, 0);
 
 const models: Model[] = [
@@ -62,6 +63,7 @@ function demoProviderKeyGroups(): ProviderKeyGroup[] {
     id: string;
     label: string;
     address: string;
+    address_redacted: boolean;
     model_count: number;
     credentials: Map<string, { id: string; usage_count: number }>;
   }>();
@@ -71,9 +73,10 @@ function demoProviderKeyGroups(): ProviderKeyGroup[] {
     let group = groups.get(address);
     if (!group) {
       group = {
-        id: address,
+        id: model.model_hash,
         label: model.group_name?.trim() || new URL(address).hostname,
         address,
+        address_redacted: false,
         model_count: 0,
         credentials: new Map(),
       };
@@ -287,6 +290,7 @@ let storage: StatisticsStorage = {
 };
 
 export function installDemoApi() {
+  window.__HAXSD_BYOK_PROVIDER_KEY_ACCESS__ = DEMO_PROVIDER_KEY_ACCESS_TOKEN;
   const nativeFetch = window.fetch.bind(window);
 
   window.fetch = async (input, init) => {
@@ -299,11 +303,26 @@ export function installDemoApi() {
     const body = await readBody(input, init);
 
     if (path === "/app-info") return json({ version: appVersion, executable_path: "D:\\haxsd-byok\\haxsd-byok-desktop.exe", data_dir: "C:\\Users\\demo\\.haxsd-byok" });
-    if (path === "/provider-keys" && method === "GET") return json(demoProviderKeyGroups());
+    if (path === "/provider-keys" && method === "GET") {
+      const response = json(demoProviderKeyGroups());
+      response.headers.set("cache-control", "no-store");
+      return response;
+    }
     if (/^\/provider-keys\/[^/]+$/.test(path) && method === "GET") {
+      const requestHeaders = new Headers(input instanceof Request ? input.headers : undefined);
+      new Headers(init?.headers).forEach((value, name) => requestHeaders.set(name, value));
+      if (requestHeaders.get("x-haxsd-byok-provider-key-access") !== DEMO_PROVIDER_KEY_ACCESS_TOKEN) {
+        const denied = json(errorBody(403, "provider key access denied"), 403);
+        denied.headers.set("cache-control", "no-store");
+        return denied;
+      }
       const keyId = decodeURIComponent(path.slice("/provider-keys/".length));
       const model = models.find((candidate) => candidate.model_hash === keyId);
-      if (!model) return json(errorBody(404, "provider API Key not found"), 404);
+      if (!model) {
+        const missing = json(errorBody(404, "provider API Key not found"), 404);
+        missing.headers.set("cache-control", "no-store");
+        return missing;
+      }
       const response = json({ api_key: demoApiKeyForModel(model) });
       response.headers.set("cache-control", "no-store");
       return response;
@@ -809,6 +828,7 @@ function empty() {
 export function errorCode(status: number): string {
   if (status === 400) return "invalid_argument";
   if (status === 404) return "not_found";
+  if (status === 403) return "permission_denied";
   if (status === 409) return "aborted";
   if (status === 502) return "unavailable";
   return "internal";

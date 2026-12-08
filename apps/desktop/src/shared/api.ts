@@ -1,6 +1,12 @@
 import type { CommitPromptLocale, Locale } from "../i18n/runtime";
 import { clipConsoleBody, errorBodyMessage, errorBodyNeedsConsole } from "./utils/errorBody";
 
+declare global {
+  interface Window {
+    __HAXSD_BYOK_PROVIDER_KEY_ACCESS__?: string;
+  }
+}
+
 export type ModelType = "openai" | "anthropic";
 
 export type ModelFamily =
@@ -80,6 +86,7 @@ export interface ProviderKeyGroup {
   id: string;
   label: string;
   address: string;
+  address_redacted: boolean;
   model_count: number;
   credentials: ProviderKeyReference[];
 }
@@ -1069,6 +1076,7 @@ function usableProviderKeyGroups(payload: unknown): ProviderKeyGroup[] {
   const groups = rows.filter((group) => (
     typeof group.label === "string"
     && typeof group.address === "string"
+    && typeof group.address_redacted === "boolean"
     && Number.isSafeInteger(group.model_count)
     && group.model_count >= 0
     && group.credentials.every((credential) => (
@@ -1552,12 +1560,20 @@ function devinHostBody(path?: string, installRoot?: string, force = false): stri
 export const api = {
   appInfo: () => request<AppInfo>("/app-info"),
   models: (signal?: AbortSignal) => request<unknown>("/models", { signal }).then(rows => usableRows<Model>(rows, "model_hash", "模型列表")),
-  providerKeyGroups: (signal?: AbortSignal) => request<unknown>("/provider-keys", { signal }).then(usableProviderKeyGroups),
-  revealProviderKey: (keyId: string, signal?: AbortSignal) => request<unknown>(`/provider-keys/${encodeURIComponent(keyId)}`, { signal, cache: "no-store" }).then((payload) => {
-    const result = payload as { api_key?: unknown } | null;
-    if (typeof result?.api_key !== "string" || result.api_key === "") throw unusableRead("供应商密钥");
-    return result.api_key;
-  }),
+  providerKeyGroups: (signal?: AbortSignal) => request<unknown>("/provider-keys", { signal, cache: "no-store" }).then(usableProviderKeyGroups),
+  revealProviderKey: (keyId: string, signal?: AbortSignal) => {
+    const accessToken = window.__HAXSD_BYOK_PROVIDER_KEY_ACCESS__;
+    if (!accessToken) throw new Error(t("读取失败"));
+    return request<unknown>(`/provider-keys/${encodeURIComponent(keyId)}`, {
+      signal,
+      cache: "no-store",
+      headers: { "x-haxsd-byok-provider-key-access": accessToken },
+    }).then((payload) => {
+      const result = payload as { api_key?: unknown } | null;
+      if (typeof result?.api_key !== "string" || result.api_key === "") throw unusableRead("供应商密钥");
+      return result.api_key;
+    });
+  },
   createModels: (models: ModelInput[]) => request<unknown>("/models", { method: "POST", body: JSON.stringify({ models }) }).then(rows => usableRows<Model>(rows, "model_hash", "模型库")),
   duplicateModel: (hash: string, displayName: string) => request<unknown>(`/models/${encodeURIComponent(hash)}/duplicate`, { method: "POST", body: JSON.stringify({ display_name: displayName }) }).then(row => requireRow<Model>(row, "model_hash", "复制模型")),
   reorderModels: (modelHashes: string[]) => request<unknown>("/models/order", { method: "PUT", body: JSON.stringify({ model_hashes: modelHashes }) }).then(rows => usableRows<Model>(rows, "model_hash", "模型库")),

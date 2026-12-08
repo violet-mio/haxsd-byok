@@ -304,6 +304,18 @@
         }
       ]
     },
+    "0364d3a6a77c8fff": {
+      "source": "出于安全考虑，部分地址信息已隐藏",
+      "kind": "text",
+      "placeholders": [],
+      "refs": [
+        {
+          "file": "features/models/provider-keys/ProviderKeysTab.tsx",
+          "line": 166,
+          "column": 82
+        }
+      ]
+    },
     "03a391e1c5bbb2f8": {
       "source": "Codex 现在使用别人写的 provider，处理占用后再应用。",
       "kind": "text",
@@ -5649,7 +5661,7 @@
         },
         {
           "file": "features/models/provider-keys/ProviderKeysTab.tsx",
-          "line": 171,
+          "line": 172,
           "column": 20
         }
       ]
@@ -7944,12 +7956,12 @@
       "refs": [
         {
           "file": "features/models/provider-keys/ProviderKeysTab.tsx",
-          "line": 200,
+          "line": 201,
           "column": 70
         },
         {
           "file": "features/models/provider-keys/ProviderKeysTab.tsx",
-          "line": 201,
+          "line": 202,
           "column": 65
         }
       ]
@@ -8830,22 +8842,22 @@
         },
         {
           "file": "shared/api.ts",
-          "line": 1093,
+          "line": 1101,
           "column": 21
         },
         {
           "file": "shared/api.ts",
-          "line": 1261,
+          "line": 1269,
           "column": 29
         },
         {
           "file": "shared/api.ts",
-          "line": 1286,
+          "line": 1294,
           "column": 29
         },
         {
           "file": "shared/api.ts",
-          "line": 1404,
+          "line": 1412,
           "column": 29
         }
       ]
@@ -8946,12 +8958,12 @@
         },
         {
           "file": "features/models/provider-keys/ProviderKeysTab.tsx",
-          "line": 191,
+          "line": 192,
           "column": 39
         },
         {
           "file": "features/models/provider-keys/ProviderKeysTab.tsx",
-          "line": 192,
+          "line": 193,
           "column": 34
         },
         {
@@ -9589,23 +9601,28 @@
         },
         {
           "file": "shared/api.ts",
-          "line": 1101,
+          "line": 1109,
           "column": 20
         },
         {
           "file": "shared/api.ts",
-          "line": 1261,
+          "line": 1269,
           "column": 41
         },
         {
           "file": "shared/api.ts",
-          "line": 1286,
+          "line": 1294,
           "column": 41
         },
         {
           "file": "shared/api.ts",
-          "line": 1404,
+          "line": 1412,
           "column": 41
+        },
+        {
+          "file": "shared/api.ts",
+          "line": 1566,
+          "column": 39
         }
       ]
     },
@@ -9881,7 +9898,7 @@
       "refs": [
         {
           "file": "shared/api.ts",
-          "line": 1669,
+          "line": 1685,
           "column": 23
         }
       ]
@@ -10570,7 +10587,7 @@
       "refs": [
         {
           "file": "shared/api.ts",
-          "line": 1656,
+          "line": 1672,
           "column": 43
         }
       ]
@@ -11083,7 +11100,7 @@
       "refs": [
         {
           "file": "features/models/provider-keys/ProviderKeysTab.tsx",
-          "line": 175,
+          "line": 176,
           "column": 93
         },
         {
@@ -11124,7 +11141,7 @@
       "refs": [
         {
           "file": "shared/api.ts",
-          "line": 1011,
+          "line": 1018,
           "column": 11
         },
         {
@@ -11739,12 +11756,12 @@
       "refs": [
         {
           "file": "features/models/provider-keys/ProviderKeysTab.tsx",
-          "line": 200,
+          "line": 201,
           "column": 52
         },
         {
           "file": "features/models/provider-keys/ProviderKeysTab.tsx",
-          "line": 201,
+          "line": 202,
           "column": 47
         }
       ]
@@ -12113,7 +12130,7 @@
       "refs": [
         {
           "file": "shared/api.ts",
-          "line": 1607,
+          "line": 1623,
           "column": 23
         }
       ]
@@ -12353,7 +12370,7 @@
       "refs": [
         {
           "file": "features/models/provider-keys/ProviderKeysTab.tsx",
-          "line": 213,
+          "line": 214,
           "column": 26
         }
       ]
@@ -13267,7 +13284,7 @@
       "refs": [
         {
           "file": "shared/api.ts",
-          "line": 1024,
+          "line": 1031,
           "column": 11
         }
       ]
@@ -16631,7 +16648,7 @@
       "refs": [
         {
           "file": "shared/api.ts",
-          "line": 1680,
+          "line": 1696,
           "column": 43
         }
       ]
@@ -20709,7 +20726,7 @@
       "refs": [
         {
           "file": "features/models/provider-keys/ProviderKeysTab.tsx",
-          "line": 182,
+          "line": 183,
           "column": 26
         }
       ]

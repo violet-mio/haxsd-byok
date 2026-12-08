@@ -57,6 +57,7 @@ pub struct App {
     registry: TransportRegistry,
     harness: CursorHarness,
     store: Store,
+    provider_key_access_token: String,
     clients: crate::network::NetworkClients,
     devin_gateway: DevinGateway,
     codex_gateway: CodexGateway,
@@ -123,6 +124,7 @@ impl App {
             clients.clone(),
             devin_gateway.listening(),
         )?;
+        let provider_key_access_token = control.provider_key_access_token().to_owned();
         let harness = control.cursor_harness().clone();
         let mut router = api::router(registry.clone(), clients.clone(), harness.clone())?;
         router = router.merge(external_api);
@@ -151,6 +153,7 @@ impl App {
             registry,
             harness,
             store,
+            provider_key_access_token,
             clients,
             devin_gateway,
             codex_gateway,
@@ -182,6 +185,10 @@ impl App {
 
     pub fn store(&self) -> Store {
         self.store.clone()
+    }
+
+    pub fn provider_key_access_token(&self) -> &str {
+        &self.provider_key_access_token
     }
 
     pub async fn serve(self) -> Result<()> {

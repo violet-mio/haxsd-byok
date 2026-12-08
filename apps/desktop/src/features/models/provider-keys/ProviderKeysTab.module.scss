@@ -150,6 +150,11 @@
   font-size: type.$font-size-xs;
 }
 
+.addressNotice {
+  color: var(--vscode-descriptionForeground);
+  font-size: type.$font-size-3xs;
+}
+
 .secret {
   font-family: var(--oa-code-font);
   font-size: type.$font-size-2xs;

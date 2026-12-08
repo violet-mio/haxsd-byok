@@ -163,6 +163,7 @@ export function ProviderKeysTab() {
               <div className={styles.valueField}>
                 <span className={styles.address} title={group.address}>{group.address}</span>
               </div>
+              {group.address_redacted && <span className={styles.addressNotice}>{t("出于安全考虑，部分地址信息已隐藏")}</span>}
             </div>
             <div className={styles.field}>
               <div className={styles.fieldHeading}>
